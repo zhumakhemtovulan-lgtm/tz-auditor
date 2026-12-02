@@ -1,0 +1,2302 @@
+{
+ "passport": {
+  "document_name": "kopilka.docx",
+  "document_title": "Копилка: округление покупок",
+  "document_path": "examples\\kopilka.docx",
+  "document_sha256": "0a2b07e4e07e4db1536b04bc857e1c81cbf23f6b7b1401021af64acd16149a9b",
+  "document_format": "DOCX",
+  "run_started": "2026-12-02 17:21:59 Qyzylorda Standard Time",
+  "run_finished": "2026-12-02 17:35:57 Qyzylorda Standard Time",
+  "duration_sec": 837.7,
+  "provider": "gemini",
+  "model": "gemini-3.6-flash → gemini-3.5-flash → gemini-3.5-flash-lite → gemini-3.1-flash-lite (переключение на резервную модель)",
+  "agent_version": "1.2.0 (коммит 87f8dd8)",
+  "llm_calls": 32,
+  "tokens_in": 97316,
+  "tokens_out": 20663,
+  "cache_hits": 0,
+  "warnings": [
+   "Шаг «попарная проверка» не выполнен: pair-check: не удалось получить ответ после 5 попыток: в ответе нет поля «pairs» нужного типа."
+  ]
+ },
+ "requirements": [
+  {
+   "rid": "R-01",
+   "doc_id": "(Цель)",
+   "section": "Цели",
+   "kind": "цель",
+   "summary": "Помочь клиенту незаметно копить, переводя разницу от округления покупок на накопительный счёт.",
+   "quote": "Помочь клиенту копить незаметно: после каждой покупки разница до округлённой суммы переводится на накопительный счёт «Копилка». Ожидаемый эффект — рост числа клиентов с накопительным счётом.",
+   "lines": [
+    18
+   ],
+   "quote_verified": true
+  },
+  {
+   "rid": "R-02",
+   "doc_id": "(Дизайн UI)",
+   "section": "Дизайн процесса UI",
+   "kind": "UI",
+   "summary": "Интерфейс Копилки должен содержать переключатель, выбор шага, поле лимита, сумму и кнопку Сохранить.",
+   "quote": "На экране видны переключатель «Округлять покупки», выбор шага округления (100, 500 или 1 000 ₸), поле «Лимит в месяц, ₸», сумма отчислений за месяц и кнопка «Сохранить».",
+   "lines": [
+    22
+   ],
+   "quote_verified": true
+  },
+  {
+   "rid": "R-03",
+   "doc_id": "Ф-1",
+   "section": "Функциональные требования",
+   "kind": "функциональное",
+   "summary": "Клиент с картой KZT и счётом включает округление, выбирает шаг 100, 500 или 1000 ₸ (по умолчанию 100, выключено).",
+   "quote": "Ф-1. Клиент с активной картой KZT и открытым накопительным счётом включает округление и выбирает шаг: 100, 500 или 1 000 ₸. По умолчанию шаг 100 ₸, округление выключено.",
+   "lines": [
+    27
+   ],
+   "quote_verified": true
+  },
+  {
+   "rid": "R-04",
+   "doc_id": "Ф-2",
+   "section": "Функциональные требования",
+   "kind": "функциональное",
+   "summary": "Отчисление равно разнице между суммой покупки и округленной вверх до шага суммой; при кратности отчисление не делается.",
+   "quote": "Ф-2. Для каждой проведённой покупки отчисление равно разнице между суммой покупки, округлённой вверх до выбранного шага, и суммой покупки. Если сумма покупки кратна шагу, отчисление не делается.",
+   "lines": [
+    28
+   ],
+   "quote_verified": true
+  },
+  {
+   "rid": "R-05",
+   "doc_id": "Ф-3",
+   "section": "Функциональные требования",
+   "kind": "функциональное",
+   "summary": "Отчисление списывается с карты и зачисляется на накопительный счёт сразу после проведения каждой покупки.",
+   "quote": "Ф-3. Отчисление списывается с карты и зачисляется на накопительный счёт сразу после проведения каждой покупки.",
+   "lines": [
+    29
+   ],
+   "quote_verified": true
+  },
+  {
+   "rid": "R-06",
+   "doc_id": "Ф-4",
+   "section": "Функциональные требования",
+   "kind": "функциональное",
+   "summary": "Отчисления за день суммируются и списываются с карты одной операцией в 23:00.",
+   "quote": "Ф-4. Отчисления за день суммируются и списываются с карты одной операцией в 23:00.",
+   "lines": [
+    30
+   ],
+   "quote_verified": true
+  },
+  {
+   "rid": "R-07",
+   "doc_id": "Ф-5",
+   "section": "Функциональные требования",
+   "kind": "функциональное",
+   "summary": "Сумма за месяц ограничена лимитом от 1000 до 50000 ₸, после чего отчисления прекращаются до конца месяца.",
+   "quote": "Ф-5. Сумма отчислений за календарный месяц не превышает лимита, который клиент задаёт от 1 000 до 50 000 ₸. После достижения лимита отчисления прекращаются до конца месяца.",
+   "lines": [
+    31
+   ],
+   "quote_verified": true
+  },
+  {
+   "rid": "R-08",
+   "doc_id": "Ф-6",
+   "section": "Функциональные требования",
+   "kind": "функциональное",
+   "summary": "Поведение при недостатке средств на карте для отчисления не определено (TBD).",
+   "quote": "Ф-6. Если на карте недостаточно средств для отчисления — TBD.",
+   "lines": [
+    32
+   ],
+   "quote_verified": true
+  },
+  {
+   "rid": "R-09",
+   "doc_id": "Ф-7",
+   "section": "Функциональные требования",
+   "kind": "функциональное",
+   "summary": "Отчисления по покупкам в иностранной валюте рассчитываются от суммы покупки.",
+   "quote": "Ф-7. Отчисления по покупкам в иностранной валюте рассчитываются от суммы покупки.",
+   "lines": [
+    33
+   ],
+   "quote_verified": true
+  },
+  {
+   "rid": "R-10",
+   "doc_id": "(НФТ)",
+   "section": "Нефункциональные требования",
+   "kind": "нефункциональное",
+   "summary": "Система должна работать быстро и стабильно при любой нагрузке.",
+   "quote": "Система должна работать быстро и стабильно при любой нагрузке.",
+   "lines": [
+    37
+   ],
+   "quote_verified": true
+  },
+  {
+   "rid": "R-11",
+   "doc_id": "(Данные)",
+   "section": "Требования к данным",
+   "kind": "данные",
+   "summary": "Хранение реквизитов настроек копилки, сумм покупок в тиынах, отчислений и лимитов в тенге.",
+   "quote": "Хранить идентификатор карты, идентификатор накопительного счёта, сумму покупки в тиынах, сумму отчисления в тенге, шаг округления, месячный лимит и сумму отчислений за месяц.",
+   "lines": [
+    39
+   ],
+   "quote_verified": true
+  },
+  {
+   "rid": "R-12",
+   "doc_id": "(Интеграция)",
+   "section": "Требования к интеграции",
+   "kind": "интеграция",
+   "summary": "Приложение взаимодействует через REST API, обеспечивая корректную обработку повторной доставки событий.",
+   "quote": "Приложение читает и сохраняет настройки через дочерний документ «Копилка — REST API». Повторная доставка события процессинга обрабатывается корректно.",
+   "lines": [
+    41
+   ],
+   "quote_verified": true
+  },
+  {
+   "rid": "R-13",
+   "doc_id": "(КП-1)",
+   "section": "Критерии приемки",
+   "kind": "критерий приёмки",
+   "summary": "При шаге 100 и лимите 10000 покупка на 1230 дает отчисление 70.",
+   "quote": "| Шаг 100 ₸, лимит 10 000 ₸ | Провести покупку на 1 230 ₸ | В копилку зачислено 70 ₸ |",
+   "lines": [
+    48
+   ],
+   "quote_verified": true
+  },
+  {
+   "rid": "R-14",
+   "doc_id": "(КП-2)",
+   "section": "Критерии приемки",
+   "kind": "критерий приёмки",
+   "summary": "При шаге 1000 и лимите 10000 покупка на 1230 дает отчисление 230.",
+   "quote": "| Шаг 1 000 ₸, лимит 10 000 ₸ | Провести покупку на 1 230 ₸ | В копилку зачислено 230 ₸ |",
+   "lines": [
+    49
+   ],
+   "quote_verified": true
+  },
+  {
+   "rid": "R-15",
+   "doc_id": "(КП-3)",
+   "section": "Критерии приемки",
+   "kind": "критерий приёмки",
+   "summary": "При шаге 100, лимите 1000 и остатке 950 покупка на 1210 дает отчисление 90.",
+   "quote": "| Шаг 100 ₸, лимит 1 000 ₸, за месяц отчислено 950 ₸ | Провести покупку на 1 210 ₸ | В копилку зачислено 90 ₸ |",
+   "lines": [
+    50
+   ],
+   "quote_verified": true
+  },
+  {
+   "rid": "R-16",
+   "doc_id": "(КП-4)",
+   "section": "Критерии приемки",
+   "kind": "критерий приёмки",
+   "summary": "При шаге 500 и покупке на 2000 отчисление не делается.",
+   "quote": "| Шаг 500 ₸ | Провести покупку на 2 000 ₸ | Отчисление не делается |",
+   "lines": [
+    51
+   ],
+   "quote_verified": true
+  },
+  {
+   "rid": "R-17",
+   "doc_id": "(API-общие)",
+   "section": "Общие параметры",
+   "kind": "API",
+   "summary": "Метод POST /piggy/settings с авторизацией Bearer для сохранения настроек копилки.",
+   "quote": "| Description | Сохранение настроек копилки |\n| REST type | POST |\n| Authorization | Bearer, сессия владельца карты |\n| Controller | PiggyBankController |\n| URL type | Dev / Prod |\n| Request URL | Dev: /piggy/settings . Prod: — |",
+   "lines": [
+    84,
+    85,
+    86,
+    87,
+    88,
+    89
+   ],
+   "quote_verified": true
+  },
+  {
+   "rid": "R-18",
+   "doc_id": "(API-логика)",
+   "section": "Логика работы метода",
+   "kind": "API",
+   "summary": "Проверка сессии, принадлежности счетов, параметров и сохранение настройки с возвратом результата.",
+   "quote": "Проверить принадлежность карты и накопительного счёта клиенту. Проверить шаг, лимит и переключатель. Заменить настройку и вернуть результат сохранения.",
+   "lines": [
+    96,
+    97,
+    98
+   ],
+   "quote_verified": true
+  },
+  {
+   "rid": "R-19",
+   "doc_id": "(API-правила)",
+   "section": "Особые правила",
+   "kind": "API",
+   "summary": "Правила валидации шага, лимита и перезаписи настроек при повторном сохранении.",
+   "quote": "Шаг округления — 100, 500 или 1 000 ₸. Лимит — целое число тенге от 1 000 до 100 000, обе границы включены. Повторное сохранение заменяет действующую настройку.",
+   "lines": [
+    100,
+    101,
+    102
+   ],
+   "quote_verified": true
+  },
+  {
+   "rid": "R-20",
+   "doc_id": "(API-req)",
+   "section": "Параметры запроса",
+   "kind": "API",
+   "summary": "Тело запроса содержит cardId, step, monthLimit, enabled.",
+   "quote": "Content-Type: application/json . | Parameter | Format | Mandatory | Logic | Description | DB field | | --- | --- | --- | --- | --- | --- | | cardId | string | Да | Карта клиента | Идентификатор карты | card_id | | step | integer | Да | 100, 500, 1000 | Шаг округления, ₸ | round_step | | monthLimit | integer | Да | 1 000–100 000 | Лимит в месяц, ₸ | month_limit_kzt | | enabled | boolean | Да | true",
+   "lines": [
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111
+   ],
+   "quote_verified": true
+  },
+  {
+   "rid": "R-21",
+   "doc_id": "(API-resp)",
+   "section": "Ответ",
+   "kind": "API",
+   "summary": "Ответ метода содержит result, step, monthLimit, message.",
+   "quote": "| Parameter | Format | Logic | Description | DB field | | --- | --- | --- | --- | --- | | result | string | OK / ERROR | Исход сохранения | — | | step | string | При успехе | Шаг округления | round_step | | monthLimit | integer | При успехе | Лимит в месяц | month_limit_kzt | | message | string | При ошибке | Описание ошибки | — |",
+   "lines": [
+    115,
+    116,
+    117,
+    118,
+    119,
+    120
+   ],
+   "quote_verified": true
+  },
+  {
+   "rid": "R-22",
+   "doc_id": "(API-статусы)",
+   "section": "Статусы",
+   "kind": "API",
+   "summary": "Коды ответов API: 200, 400, 401, 404, 500.",
+   "quote": "200. Ответ в случае успешного выполнения метода. Если лимит вне диапазона, метод также возвращает 200 и result ERROR. 400. Ответ в случае, если параметры запроса заполнены неверно. 401. Ответ в случае, если запрос выполнен без необходимой авторизации.",
+   "lines": [
+    124,
+    125,
+    126
+   ],
+   "quote_verified": true
+  }
+ ],
+ "assessments": [
+  {
+   "rid": "R-01",
+   "scores": [
+    {
+     "criterion": "NECESSARY",
+     "status": "ok",
+     "comment": ""
+    },
+    {
+     "criterion": "APPROPRIATE",
+     "status": "ok",
+     "comment": ""
+    },
+    {
+     "criterion": "UNAMBIGUOUS",
+     "status": "ok",
+     "comment": ""
+    },
+    {
+     "criterion": "COMPLETE",
+     "status": "ok",
+     "comment": ""
+    },
+    {
+     "criterion": "SINGULAR",
+     "status": "ok",
+     "comment": ""
+    },
+    {
+     "criterion": "FEASIBLE",
+     "status": "ok",
+     "comment": ""
+    },
+    {
+     "criterion": "VERIFIABLE",
+     "status": "ok",
+     "comment": ""
+    },
+    {
+     "criterion": "CORRECT",
+     "status": "ok",
+     "comment": ""
+    },
+    {
+     "criterion": "CONFORMING",
+     "status": "ok",
+     "comment": ""
+    }
+   ],
+   "verdict": "ok"
+  },
+  {
+   "rid": "R-02",
+   "scores": [
+    {
+     "criterion": "NECESSARY",
+     "status": "ok",
+     "comment": ""
+    },
+    {
+     "criterion": "APPROPRIATE",
+     "status": "ok",
+     "comment": ""
+    },
+    {
+     "criterion": "UNAMBIGUOUS",
+     "status": "issue",
+     "comment": "Используется субъективная формулировка 'удобным и интуитивно понятным'."
+    },
+    {
+     "criterion": "COMPLETE",
+     "status": "ok",
+     "comment": ""
+    },
+    {
+     "criterion": "SINGULAR",
+     "status": "ok",
+     "comment": ""
+    },
+    {
+     "criterion": "FEASIBLE",
+     "status": "ok",
+     "comment": ""
+    },
+    {
+     "criterion": "VERIFIABLE",
+     "status": "issue",
+     "comment": "Требование к UX неизмеримо."
+    },
+    {
+     "criterion": "CORRECT",
+     "status": "ok",
+     "comment": ""
+    },
+    {
+     "criterion": "CONFORMING",
+     "status": "ok",
+     "comment": ""
+    }
+   ],
+   "verdict": "ok"
+  },
+  {
+   "rid": "R-03",
+   "scores": [
+    {
+     "criterion": "NECESSARY",
+     "status": "ok",
+     "comment": ""
+    },
+    {
+     "criterion": "APPROPRIATE",
+     "status": "ok",
+     "comment": ""
+    },
+    {
+     "criterion": "UNAMBIGUOUS",
+     "status": "ok",
+     "comment": ""
+    },
+    {
+     "criterion": "COMPLETE",
+     "status": "ok",
+     "comment": ""
+    },
+    {
+     "criterion": "SINGULAR",
+     "status": "ok",
+     "comment": ""
+    },
+    {
+     "criterion": "FEASIBLE",
+     "status": "ok",
+     "comment": ""
+    },
+    {
+     "criterion": "VERIFIABLE",
+     "status": "ok",
+     "comment": ""
+    },
+    {
+     "criterion": "CORRECT",
+     "status": "ok",
+     "comment": ""
+    },
+    {
+     "criterion": "CONFORMING",
+     "status": "ok",
+     "comment": ""
+    }
+   ],
+   "verdict": "needs_fix"
+  },
+  {
+   "rid": "R-04",
+   "scores": [
+    {
+     "criterion": "NECESSARY",
+     "status": "ok",
+     "comment": ""
+    },
+    {
+     "criterion": "APPROPRIATE",
+     "status": "ok",
+     "comment": ""
+    },
+    {
+     "criterion": "UNAMBIGUOUS",
+     "status": "ok",
+     "comment": ""
+    },
+    {
+     "criterion": "COMPLETE",
+     "status": "ok",
+     "comment": ""
+    },
+    {
+     "criterion": "SINGULAR",
+     "status": "ok",
+     "comment": ""
+    },
+    {
+     "criterion": "FEASIBLE",
+     "status": "ok",
+     "comment": ""
+    },
+    {
+     "criterion": "VERIFIABLE",
+     "status": "ok",
+     "comment": ""
+    },
+    {
+     "criterion": "CORRECT",
+     "status": "ok",
+     "comment": ""
+    },
+    {
+     "criterion": "CONFORMING",
+     "status": "ok",
+     "comment": ""
+    }
+   ],
+   "verdict": "blocker"
+  },
+  {
+   "rid": "R-05",
+   "scores": [
+    {
+     "criterion": "NECESSARY",
+     "status": "ok",
+     "comment": ""
+    },
+    {
+     "criterion": "APPROPRIATE",
+     "status": "ok",
+     "comment": ""
+    },
+    {
+     "criterion": "UNAMBIGUOUS",
+     "status": "ok",
+     "comment": ""
+    },
+    {
+     "criterion": "COMPLETE",
+     "status": "issue",
+     "comment": "Противоречит Ф-4 о списании в 23:00."
+    },
+    {
+     "criterion": "SINGULAR",
+     "status": "ok",
+     "comment": ""
+    },
+    {
+     "criterion": "FEASIBLE",
+     "status": "ok",
+     "comment": ""
+    },
+    {
+     "criterion": "VERIFIABLE",
+     "status": "ok",
+     "comment": ""
+    },
+    {
+     "criterion": "CORRECT",
+     "status": "issue",
+     "comment": "Противоречие между мгновенным списанием и списанием в 23:00."
+    },
+    {
+     "criterion": "CONFORMING",
+     "status": "ok",
+     "comment": ""
+    }
+   ],
+   "verdict": "blocker"
+  },
+  {
+   "rid": "R-06",
+   "scores": [
+    {
+     "criterion": "NECESSARY",
+     "status": "ok",
+     "comment": ""
+    },
+    {
+     "criterion": "APPROPRIATE",
+     "status": "ok",
+     "comment": ""
+    },
+    {
+     "criterion": "UNAMBIGUOUS",
+     "status": "issue",
+     "comment": "Использована заглушка TBD."
+    },
+    {
+     "criterion": "COMPLETE",
+     "status": "issue",
+     "comment": "Не описано поведение системы при нехватке средств."
+    },
+    {
+     "criterion": "SINGULAR",
+     "status": "ok",
+     "comment": ""
+    },
+    {
+     "criterion": "FEASIBLE",
+     "status": "ok",
+     "comment": ""
+    },
+    {
+     "criterion": "VERIFIABLE",
+     "status": "issue",
+     "comment": "Невозможно протестировать незаполненное требование."
+    },
+    {
+     "criterion": "CORRECT",
+     "status": "ok",
+     "comment": ""
+    },
+    {
+     "criterion": "CONFORMING",
+     "status": "issue",
+     "comment": "Наличие TBD нарушает правила набора."
+    }
+   ],
+   "verdict": "blocker"
+  },
+  {
+   "rid": "R-07",
+   "scores": [
+    {
+     "criterion": "NECESSARY",
+     "status": "ok",
+     "comment": ""
+    },
+    {
+     "criterion": "APPROPRIATE",
+     "status": "ok",
+     "comment": ""
+    },
+    {
+     "criterion": "UNAMBIGUOUS",
+     "status": "issue",
+     "comment": "Противоречит лимитам в API (до 100 000 ₸)."
+    },
+    {
+     "criterion": "COMPLETE",
+     "status": "issue",
+     "comment": "Противоречие в верхнем пороге лимита между Ф-5 и API."
+    },
+    {
+     "criterion": "SINGULAR",
+     "status": "ok",
+     "comment": ""
+    },
+    {
+     "criterion": "FEASIBLE",
+     "status": "ok",
+     "comment": ""
+    },
+    {
+     "criterion": "VERIFIABLE",
+     "status": "ok",
+     "comment": ""
+    },
+    {
+     "criterion": "CORRECT",
+     "status": "issue",
+     "comment": "Верхний предел лимита в Ф-5 (50 000 ₸) отличается от API (100 000 ₸)."
+    },
+    {
+     "criterion": "CONFORMING",
+     "status": "ok",
+     "comment": ""
+    }
+   ],
+   "verdict": "blocker"
+  },
+  {
+   "rid": "R-08",
+   "scores": [
+    {
+     "criterion": "NECESSARY",
+     "status": "ok",
+     "comment": ""
+    },
+    {
+     "criterion": "APPROPRIATE",
+     "status": "ok",
+     "comment": ""
+    },
+    {
+     "criterion": "UNAMBIGUOUS",
+     "status": "issue",
+     "comment": "Требование отсутствует (TBD)."
+    },
+    {
+     "criterion": "COMPLETE",
+     "status": "issue",
+     "comment": "Требование не содержит описания."
+    },
+    {
+     "criterion": "SINGULAR",
+     "status": "ok",
+     "comment": ""
+    },
+    {
+     "criterion": "FEASIBLE",
+     "status": "ok",
+     "comment": ""
+    },
+    {
+     "criterion": "VERIFIABLE",
+     "status": "issue",
+     "comment": "Нельзя проверить."
+    },
+    {
+     "criterion": "CORRECT",
+     "status": "ok",
+     "comment": ""
+    },
+    {
+     "criterion": "CONFORMING",
+     "status": "issue",
+     "comment": "Заглушка TBD."
+    }
+   ],
+   "verdict": "needs_fix"
+  },
+  {
+   "rid": "R-09",
+   "scores": [
+    {
+     "criterion": "UNAMBIGUOUS",
+     "status": "issue",
+     "comment": "Не определен курс конвертации и момент его фиксации."
+    },
+    {
+     "criterion": "COMPLETE",
+     "status": "issue",
+     "comment": "Отсутствует правило для операций в валюте, отличной от KZT."
+    }
+   ],
+   "verdict": "blocker"
+  },
+  {
+   "rid": "R-10",
+   "scores": [
+    {
+     "criterion": "VERIFIABLE",
+     "status": "issue",
+     "comment": "Отсутствуют измеримые показатели (время отклика, перцентиль)."
+    },
+    {
+     "criterion": "UNAMBIGUOUS",
+     "status": "issue",
+     "comment": "Термины 'быстро' и 'стабильно' субъективны."
+    }
+   ],
+   "verdict": "needs_fix"
+  },
+  {
+   "rid": "R-11",
+   "scores": [],
+   "verdict": "ok"
+  },
+  {
+   "rid": "R-12",
+   "scores": [],
+   "verdict": "ok"
+  },
+  {
+   "rid": "R-13",
+   "scores": [],
+   "verdict": "ok"
+  },
+  {
+   "rid": "R-14",
+   "scores": [],
+   "verdict": "blocker"
+  },
+  {
+   "rid": "R-15",
+   "scores": [],
+   "verdict": "blocker"
+  },
+  {
+   "rid": "R-16",
+   "scores": [],
+   "verdict": "ok"
+  },
+  {
+   "rid": "R-17",
+   "scores": [
+    {
+     "criterion": "COMPLETE",
+     "status": "issue",
+     "comment": "Отсутствует URL для продуктовой среды."
+    },
+    {
+     "criterion": "CONFORMING",
+     "status": "issue",
+     "comment": "Отсутствует Swagger."
+    }
+   ],
+   "verdict": "needs_fix"
+  },
+  {
+   "rid": "R-18",
+   "scores": [
+    {
+     "criterion": "NECESSARY",
+     "status": "ok",
+     "comment": "None"
+    },
+    {
+     "criterion": "APPROPRIATE",
+     "status": "ok",
+     "comment": "None"
+    },
+    {
+     "criterion": "UNAMBIGUOUS",
+     "status": "ok",
+     "comment": "None"
+    },
+    {
+     "criterion": "COMPLETE",
+     "status": "ok",
+     "comment": "None"
+    },
+    {
+     "criterion": "SINGULAR",
+     "status": "ok",
+     "comment": "None"
+    },
+    {
+     "criterion": "FEASIBLE",
+     "status": "ok",
+     "comment": "None"
+    },
+    {
+     "criterion": "VERIFIABLE",
+     "status": "ok",
+     "comment": "None"
+    },
+    {
+     "criterion": "CORRECT",
+     "status": "ok",
+     "comment": "None"
+    },
+    {
+     "criterion": "CONFORMING",
+     "status": "ok",
+     "comment": "None"
+    }
+   ],
+   "verdict": "ok"
+  },
+  {
+   "rid": "R-19",
+   "scores": [
+    {
+     "criterion": "CORRECT",
+     "status": "issue",
+     "comment": "Противоречие с Ф-5: лимит 50 000 против 100 000."
+    }
+   ],
+   "verdict": "blocker"
+  },
+  {
+   "rid": "R-20",
+   "scores": [
+    {
+     "criterion": "NECESSARY",
+     "status": "ok",
+     "comment": "None"
+    },
+    {
+     "criterion": "APPROPRIATE",
+     "status": "ok",
+     "comment": "None"
+    },
+    {
+     "criterion": "UNAMBIGUOUS",
+     "status": "ok",
+     "comment": "None"
+    },
+    {
+     "criterion": "COMPLETE",
+     "status": "ok",
+     "comment": "None"
+    },
+    {
+     "criterion": "SINGULAR",
+     "status": "ok",
+     "comment": "None"
+    },
+    {
+     "criterion": "FEASIBLE",
+     "status": "ok",
+     "comment": "None"
+    },
+    {
+     "criterion": "VERIFIABLE",
+     "status": "ok",
+     "comment": "None"
+    },
+    {
+     "criterion": "CORRECT",
+     "status": "ok",
+     "comment": "None"
+    },
+    {
+     "criterion": "CONFORMING",
+     "status": "ok",
+     "comment": "None"
+    }
+   ],
+   "verdict": "ok"
+  },
+  {
+   "rid": "R-21",
+   "scores": [
+    {
+     "criterion": "COMPLETE",
+     "status": "issue",
+     "comment": "Не описан формат поля 'step' при ошибке."
+    }
+   ],
+   "verdict": "ok"
+  },
+  {
+   "rid": "R-22",
+   "scores": [
+    {
+     "criterion": "CORRECT",
+     "status": "issue",
+     "comment": "Нарушение семантики API: ошибка возвращается с кодом 200."
+    }
+   ],
+   "verdict": "needs_fix"
+  }
+ ],
+ "findings": [
+  {
+   "fid": "F-01",
+   "scope": "set",
+   "requirement_ids": [
+    "R-14",
+    "R-04"
+   ],
+   "criterion": "SET_CONSISTENT",
+   "rule": "DOC-TRACE",
+   "severity": "critical",
+   "title": "Критерий приёмки (КП-2) противоречит требованиям",
+   "description": "По требованиям получается: 770 ₸. В критерии ожидается: 230 ₸. При шаге 1 000 ₸ округление 1 230 ₸ вверх дает 2 000 ₸, отчисление должно быть 770 ₸, а не 230 ₸.",
+   "quotes": [
+    "Ф-2. Для каждой проведённой покупки отчисление равно разнице между суммой покупки, округлённой вверх до выбранного шага, и суммой покупки.",
+    "| Шаг 1 000 ₸, лимит 10 000 ₸ | Провести покупку на 1 230 ₸ | В копилку зачислено 230 ₸ |"
+   ],
+   "lines": [
+    28,
+    49
+   ],
+   "impact": "Разработчик реализует правило из требования, а тестировщик проверит по критерию: тест упадёт или будет принят неверный результат.",
+   "recommendation": "Решить, какое правило верное, и привести требование и критерий к одному результату.",
+   "suggested_rewrite": "",
+   "source": "llm",
+   "verified": true,
+   "verification_note": "найдены в документе",
+   "critic_verdict": "confirmed",
+   "critic_note": "Критерий приемки противоречит формуле Ф-2.",
+   "protected": true
+  },
+  {
+   "fid": "F-02",
+   "scope": "requirement",
+   "requirement_ids": [
+    "R-05",
+    "R-06",
+    "Ф-3",
+    "Ф-4"
+   ],
+   "criterion": "COMPLETE",
+   "rule": "FIN-STATE",
+   "severity": "critical",
+   "title": "Противоречие между мгновенным и отложенным списанием",
+   "description": "В Ф-3 указано, что отчисление списывается сразу после проведения каждой покупки, а в Ф-4 указано, что отчисления суммируются и списываются одной операцией в 23:00.",
+   "quotes": [
+    "Ф-3. Отчисление списывается с карты и зачисляется на накопительный счёт сразу после проведения каждой покупки.",
+    "Ф-4. Отчисления за день суммируются и списываются с карты одной операцией в 23:00."
+   ],
+   "lines": [
+    29,
+    30
+   ],
+   "impact": "Разработчики и тестеры получат взаимоисключающие указания по таймингу списания средств, что приведёт к ошибке в бизнес-логике.",
+   "recommendation": "Устранить противоречие, выбрав единый момент списания средств.",
+   "suggested_rewrite": "Ф-3. Отчисление фиксируется сразу после проведения каждой покупки.",
+   "source": "llm",
+   "verified": true,
+   "verification_note": "найдены в документе",
+   "critic_verdict": "confirmed",
+   "critic_note": "Прямое противоречие: Ф-3 требует списания сразу, Ф-4 — в 23:00.",
+   "protected": false
+  },
+  {
+   "fid": "F-03",
+   "scope": "set",
+   "requirement_ids": [
+    "Ф-3"
+   ],
+   "criterion": "SET_COMPLETE",
+   "rule": "FIN-STATUS",
+   "severity": "critical",
+   "title": "Не описано: FIN-STATUS — Покупка совершена (авторизация), но еще не проведена (posting). Будет ли списано",
+   "description": "Не определено, какой статус операции (авторизация или проводка) инициирует расчет отчисления. Сценарий: Покупка совершена (авторизация), но еще не проведена (posting). Будет ли списано отчисление сейчас или ждать клиринга?",
+   "quotes": [
+    "Ф-3. Отчисление списывается с карты и зачисляется на накопительный счёт сразу после проведения каждой покупки."
+   ],
+   "lines": [
+    29
+   ],
+   "impact": "",
+   "recommendation": "Дописать правило в требования и добавить критерий приёмки для этого сценария.",
+   "suggested_rewrite": "",
+   "source": "llm",
+   "verified": true,
+   "verification_note": "найдены в документе",
+   "critic_verdict": "confirmed",
+   "critic_note": "Не определена точка отсчета (авторизация vs клиринг) для списания.",
+   "protected": false
+  },
+  {
+   "fid": "F-04",
+   "scope": "requirement",
+   "requirement_ids": [
+    "L0101",
+    "R-07",
+    "R-19",
+    "Ф-5"
+   ],
+   "criterion": "CORRECT",
+   "rule": "SET_CONSISTENT",
+   "severity": "critical",
+   "title": "Противоречие верхнего порога лимита между требованиями и API",
+   "description": "В функциональном требовании Ф-5 верхний порог лимита указан как 50 000 ₸, в то время как в спецификации API (пункт L0101) указано значение до 100 000 ₸.",
+   "quotes": [
+    "Ф-5. Сумма отчислений за календарный месяц не превышает лимита, который клиент задаёт от 1 000 до 50 000 ₸.",
+    "Лимит — целое число тенге от 1 000 до 100 000, обе границы включены."
+   ],
+   "lines": [
+    31,
+    101
+   ],
+   "impact": "Несогласованность бэкенд-логики и интерфейса API приведёт к ошибкам валидации данных.",
+   "recommendation": "Привести верхнюю границу лимита к единому значению во всех разделах документа.",
+   "suggested_rewrite": "Ф-5. Сумма отчислений за календарный месяц не превышает лимита, который клиент задаёт от 1 000 до 100 000 ₸.",
+   "source": "llm",
+   "verified": true,
+   "verification_note": "найдены в документе",
+   "critic_verdict": "confirmed",
+   "critic_note": "основное замечание в группе дублей",
+   "protected": false
+  },
+  {
+   "fid": "F-05",
+   "scope": "set",
+   "requirement_ids": [
+    "R-15",
+    "R-04",
+    "R-07"
+   ],
+   "criterion": "SET_CONSISTENT",
+   "rule": "DOC-TRACE",
+   "severity": "critical",
+   "title": "Критерий приёмки (КП-3) противоречит требованиям",
+   "description": "По требованиям получается: 50 ₸. В критерии ожидается: 90 ₸. С учетом лимита 1 000 ₸ и уже накопленных 950 ₸, система должна отчислить только 50 ₸, чтобы не превысить лимит.",
+   "quotes": [
+    "Ф-5. Сумма отчислений за календарный месяц не превышает лимита... После достижения лимита отчисления прекращаются до конца месяца.",
+    "| Шаг 100 ₸, лимит 1 000 ₸, за месяц отчислено 950 ₸ | Провести покупку на 1 210 ₸ | В копилку зачислено 90 ₸ |"
+   ],
+   "lines": [
+    31,
+    50
+   ],
+   "impact": "Разработчик реализует правило из требования, а тестировщик проверит по критерию: тест упадёт или будет принят неверный результат.",
+   "recommendation": "Решить, какое правило верное, и привести требование и критерий к одному результату.",
+   "suggested_rewrite": "",
+   "source": "llm",
+   "verified": true,
+   "verification_note": "найдены в документе",
+   "critic_verdict": "confirmed",
+   "critic_note": "Критерий приемки противоречит логике лимита Ф-5.",
+   "protected": true
+  },
+  {
+   "fid": "F-06",
+   "scope": "set",
+   "requirement_ids": [
+    "R-06"
+   ],
+   "criterion": "SET_COMPLETE",
+   "rule": "",
+   "severity": "critical",
+   "title": "[RULE-TBD] Незаполненные разделы и заглушки",
+   "description": "В документе есть пометки о том, что содержание будет добавлено позже.",
+   "quotes": [
+    "Ф-6. Если на карте недостаточно средств для отчисления — TBD.",
+    "заполняются тестировщиками",
+    "Документ (версия/дата) не заполнен. Пункты чек-листа приведены как в шаблоне, отметки не проставлены."
+   ],
+   "lines": [
+    32,
+    44,
+    55
+   ],
+   "impact": "",
+   "recommendation": "Заполнить разделы до передачи в разработку.",
+   "suggested_rewrite": "",
+   "source": "rule",
+   "verified": true,
+   "verification_note": "найдено правилом по тексту документа",
+   "critic_verdict": "confirmed",
+   "critic_note": "Наличие TBD и незаполненных разделов.",
+   "protected": true
+  },
+  {
+   "fid": "F-07",
+   "scope": "requirement",
+   "requirement_ids": [
+    "R-09"
+   ],
+   "criterion": "COMPLETE",
+   "rule": "FIN-CURRENCY",
+   "severity": "critical",
+   "title": "Отсутствует логика конвертации валют",
+   "description": "Не описано, по какому курсу и в какой момент времени происходит конвертация суммы покупки в иностранной валюте для расчета отчисления.",
+   "quotes": [
+    "Ф-7. Отчисления по покупкам в иностранной валюте рассчитываются от суммы покупки."
+   ],
+   "lines": [
+    33
+   ],
+   "impact": "Невозможно реализовать корректный расчет отчислений, риск финансовых потерь или споров с клиентами.",
+   "recommendation": "Добавить описание источника курса (например, курс банка на дату проведения) и момент конвертации.",
+   "suggested_rewrite": "Отчисления по покупкам в иностранной валюте рассчитываются от суммы покупки, конвертированной в KZT по курсу банка на дату проведения операции.",
+   "source": "llm",
+   "verified": true,
+   "verification_note": "найдены в документе",
+   "critic_verdict": "confirmed",
+   "critic_note": "Отсутствие правил конвертации делает невозможным расчет отчислений для валютных операций.",
+   "protected": false
+  },
+  {
+   "fid": "F-08",
+   "scope": "set",
+   "requirement_ids": [
+    "R-03",
+    "R-05",
+    "R-06",
+    "R-08",
+    "R-09"
+   ],
+   "criterion": "TRACEABLE",
+   "rule": "DOC-TRACE",
+   "severity": "major",
+   "title": "Функциональные требования без критериев приёмки",
+   "description": "Для требований Ф-1, Ф-3, Ф-4, Ф-6, Ф-7 нет ни одного критерия приёмки: их выполнение нечем подтвердить.",
+   "quotes": [
+    "Ф-1. Клиент с активной картой KZT и открытым накопительным счётом включает округление и выбирает шаг: 100, 500 или 1 000 ₸. По умолчанию шаг 100 ₸, ок",
+    "Ф-3. Отчисление списывается с карты и зачисляется на накопительный счёт сразу после проведения каждой покупки.",
+    "Ф-4. Отчисления за день суммируются и списываются с карты одной операцией в 23:00."
+   ],
+   "lines": [
+    27,
+    29,
+    30
+   ],
+   "impact": "",
+   "recommendation": "Добавить критерии приёмки (условия, действие, ожидаемый результат) для каждого требования.",
+   "suggested_rewrite": "",
+   "source": "llm",
+   "verified": true,
+   "verification_note": "найдены в документе",
+   "critic_verdict": "confirmed",
+   "critic_note": "Отсутствие критериев приемки для ключевых функций.",
+   "protected": false
+  },
+  {
+   "fid": "F-09",
+   "scope": "set",
+   "requirement_ids": [
+    "Ф-2"
+   ],
+   "criterion": "SET_COMPLETE",
+   "rule": "FIN-REVERSAL",
+   "severity": "major",
+   "title": "Не описано: FIN-REVERSAL — Клиент совершил покупку, отчисление ушло в копилку. Затем клиент сделал возврат ",
+   "description": "Не описано поведение системы при возврате покупки (refund). Сценарий: Клиент совершил покупку, отчисление ушло в копилку. Затем клиент сделал возврат товара. Нужно ли сторнировать отчисление?",
+   "quotes": [
+    "Ф-2. Для каждой проведённой покупки отчисление равно разнице между суммой покупки, округлённой вверх до выбранного шага, и суммой покупки."
+   ],
+   "lines": [
+    28
+   ],
+   "impact": "",
+   "recommendation": "Дописать правило в требования и добавить критерий приёмки для этого сценария.",
+   "suggested_rewrite": "",
+   "source": "llm",
+   "verified": true,
+   "verification_note": "найдены в документе",
+   "critic_verdict": "confirmed",
+   "critic_note": "Не описана обработка возвратов (refund).",
+   "protected": false
+  },
+  {
+   "fid": "F-10",
+   "scope": "requirement",
+   "requirement_ids": [
+    "R-10"
+   ],
+   "criterion": "VERIFIABLE",
+   "rule": "NFR-MEASURABLE",
+   "severity": "major",
+   "title": "Неизмеримые требования к производительности",
+   "description": "Использование качественных прилагательных 'быстро' и 'стабильно' без количественных метрик делает требование нетестируемым.",
+   "quotes": [
+    "Система должна работать быстро и стабильно при любой нагрузке."
+   ],
+   "lines": [
+    37
+   ],
+   "impact": "Невозможно принять работу системы, так как критерии успеха не определены.",
+   "recommendation": "Указать конкретные показатели (например, время отклика в мс, допустимый процент ошибок).",
+   "suggested_rewrite": "Система должна обеспечивать время отклика сервиса округлений не более [уточнить: время] мс в 95% случаев при нагрузке до [уточнить: количество] RPS.",
+   "source": "llm",
+   "verified": true,
+   "verification_note": "найдены в документе",
+   "critic_verdict": "confirmed",
+   "critic_note": "Нефункциональные требования без метрик не подлежат тестированию.",
+   "protected": false
+  },
+  {
+   "fid": "F-11",
+   "scope": "set",
+   "requirement_ids": [],
+   "criterion": "SET_CONSISTENT",
+   "rule": "",
+   "severity": "major",
+   "title": "[RULE-UNITS] Суммы в разных единицах",
+   "description": "Суммы встречаются и в основной единице, и в дробной («тиын…»). Нужно проверить, описан ли пересчёт при сравнении сумм.",
+   "quotes": [
+    "Хранить идентификатор карты, идентификатор накопительного счёта, сумму покупки в тиынах, сумму отчисления в тенге, шаг округления, месячный лимит и сумму отчислений за месяц.",
+    "Накопления → Копилка. На экране видны переключатель «Округлять покупки», выбор шага округления (100, 500 или 1 000 ₸), поле «Лимит в месяц, ₸», сумма отчислений за месяц и кнопка «Сохранить». Интерфейс должен быть удобным и интуитивно понятным.",
+    "Ф-1. Клиент с активной картой KZT и открытым накопительным счётом включает округление и выбирает шаг: 100, 500 или 1 000 ₸. По умолчанию шаг 100 ₸, округление выключено."
+   ],
+   "lines": [
+    39,
+    22,
+    27
+   ],
+   "impact": "",
+   "recommendation": "Указать единицу хранения и сравнения и правило пересчёта.",
+   "suggested_rewrite": "",
+   "source": "rule",
+   "verified": true,
+   "verification_note": "найдено правилом по тексту документа",
+   "critic_verdict": "confirmed",
+   "critic_note": "Риск ошибок при расчетах из-за смешения единиц (тиыны/тенге).",
+   "protected": true
+  },
+  {
+   "fid": "F-12",
+   "scope": "requirement",
+   "requirement_ids": [
+    "R-17"
+   ],
+   "criterion": "COMPLETE",
+   "rule": "API-ENV",
+   "severity": "major",
+   "title": "Отсутствует URL для продуктовой среды",
+   "description": "В поле Request URL для продуктовой среды указан прочерк, что делает невозможным интеграцию.",
+   "quotes": [
+    "Prod: —"
+   ],
+   "lines": [
+    89
+   ],
+   "impact": "Невозможность реализации интеграции в продуктовой среде.",
+   "recommendation": "Указать корректный URL для продуктовой среды.",
+   "suggested_rewrite": "Request URL | Dev: /piggy/settings . Prod: /api/v1/piggy/settings",
+   "source": "llm",
+   "verified": true,
+   "verification_note": "найдены в документе",
+   "critic_verdict": "confirmed",
+   "critic_note": "Отсутствие URL продуктовой среды блокирует интеграцию.",
+   "protected": false
+  },
+  {
+   "fid": "F-13",
+   "scope": "requirement",
+   "requirement_ids": [
+    "L0124",
+    "R-22"
+   ],
+   "criterion": "CORRECT",
+   "rule": "API-STATUS",
+   "severity": "major",
+   "title": "Нарушение семантики HTTP-кодов",
+   "description": "Метод возвращает 200 OK при бизнес-ошибке, что нарушает стандарты REST API.",
+   "quotes": [
+    "Если лимит вне диапазона, метод также возвращает 200 и result ERROR."
+   ],
+   "lines": [
+    124
+   ],
+   "impact": "Клиентские приложения не смогут корректно обрабатывать ошибки через стандартные механизмы HTTP.",
+   "recommendation": "Использовать 400 Bad Request для бизнес-ошибок валидации.",
+   "suggested_rewrite": "400. Ответ в случае, если параметры запроса (включая лимит) заполнены неверно.",
+   "source": "llm",
+   "verified": true,
+   "verification_note": "найдены в документе",
+   "critic_verdict": "confirmed",
+   "critic_note": "Нарушение семантики HTTP (использование 200 для ошибок).",
+   "protected": false
+  },
+  {
+   "fid": "F-14",
+   "scope": "set",
+   "requirement_ids": [],
+   "criterion": "TRACEABLE",
+   "rule": "DOC-TRACE",
+   "severity": "minor",
+   "title": "[RULE-ID] 15 из 22 требований без идентификатора",
+   "description": "У требований R-01 (Цель), R-02 (Дизайн UI), R-10 (НФТ), R-11 (Данные), R-12 (Интеграция), R-13 (КП-1), R-14 (КП-2), R-15 (КП-3), R-16 (КП-4), R-17 (API-общие), R-18 (API-логика), R-19 (API-правила), R-20 (API-req), R-21 (API-resp), R-22 (API-статусы) нет собственного номера в документе: на них нельзя сослаться в тестах, задачах и при изменениях (IEEE 830, п. 4.3, прослеживаемость).",
+   "quotes": [
+    "Помочь клиенту копить незаметно: после каждой покупки разница до округлённой суммы переводится на накопительный счёт «Копилка». Ожидаемый эффект — рос",
+    "На экране видны переключатель «Округлять покупки», выбор шага округления (100, 500 или 1 000 ₸), поле «Лимит в месяц, ₸», сумма отчислений за месяц и ",
+    "Система должна работать быстро и стабильно при любой нагрузке."
+   ],
+   "lines": [
+    18,
+    22,
+    37,
+    39,
+    41,
+    48,
+    49,
+    50,
+    51,
+    84,
+    85,
+    86,
+    87,
+    88,
+    89,
+    96,
+    97,
+    98,
+    100,
+    101,
+    102,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    115,
+    116,
+    117,
+    118,
+    119,
+    120,
+    124,
+    125,
+    126
+   ],
+   "impact": "",
+   "recommendation": "Присвоить каждому требованию уникальный идентификатор (например, НФ-1, Д-1, КП-1).",
+   "suggested_rewrite": "",
+   "source": "rule",
+   "verified": true,
+   "verification_note": "найдено правилом по результатам нарезки",
+   "critic_verdict": "confirmed",
+   "critic_note": "один из двух проходов критика сомневался: Требования в ТЗ не обязаны иметь уникальные ID в формате R-XX, если они уже имеют буквенно-цифровые идентификаторы (Ф-1, Ф-2 и т.д.). | Отсутствие идентификаторов у требований затрудняет трассировку.",
+   "protected": true
+  },
+  {
+   "fid": "F-15",
+   "scope": "set",
+   "requirement_ids": [
+    "L0055"
+   ],
+   "criterion": "SET_CONSISTENT",
+   "rule": "DOC-HYGIENE",
+   "severity": "minor",
+   "title": "Нарушено правило DOC-HYGIENE — Отсутствие версионности и подтверждения ревью делает невозможным контроль измене",
+   "description": "Документ не заполнен: отсутствуют версия, дата, автор и результаты ревью. Сценарий: Отсутствие версионности и подтверждения ревью делает невозможным контроль изменений.",
+   "quotes": [
+    "Документ (версия/дата) не заполнен. Пункты чек-листа приведены как в шаблоне, отметки не проставлены."
+   ],
+   "lines": [
+    55
+   ],
+   "impact": "",
+   "recommendation": "Дописать правило в требования и добавить критерий приёмки для этого сценария.",
+   "suggested_rewrite": "",
+   "source": "llm",
+   "verified": true,
+   "verification_note": "найдены в документе",
+   "critic_verdict": "confirmed",
+   "critic_note": "Документ не оформлен (версия, дата).",
+   "protected": false
+  }
+ ],
+ "rejected_findings": [
+  {
+   "fid": "X-01",
+   "scope": "requirement",
+   "requirement_ids": [
+    "R-02"
+   ],
+   "criterion": "UNAMBIGUOUS",
+   "rule": "",
+   "severity": "minor",
+   "title": "Субъективное требование к интерфейсу",
+   "description": "Использование формулировки 'удобным и интуитивно понятным' является неизмеримым и неоднозначным.",
+   "quotes": [
+    "Интерфейс должен быть удобным и интуитивно понятным."
+   ],
+   "lines": [
+    22
+   ],
+   "impact": "Риск споров при приёмке UI-дизайна.",
+   "recommendation": "Удалить субъективную фразу или заменить её на проверяемые требования к элементам экрана.",
+   "suggested_rewrite": "На экране видны переключатель «Округлять покупки», выбор шага округления (100, 500 или 1 000 ₸), поле «Лимит в месяц, ₸», сумма отчислений за месяц и кнопка «Сохранить».",
+   "source": "llm",
+   "verified": true,
+   "verification_note": "найдены в документе",
+   "critic_verdict": "rejected",
+   "critic_note": "Это описание UX-цели, не влияющее на техническую реализацию алгоритма.",
+   "protected": false
+  },
+  {
+   "fid": "X-02",
+   "scope": "requirement",
+   "requirement_ids": [
+    "R-06"
+   ],
+   "criterion": "COMPLETE",
+   "rule": "SET_NO_TBD",
+   "severity": "critical",
+   "title": "Незаполненное требование (TBD) для сценария нехватки средств",
+   "description": "Требование Ф-6 содержит заглушку TBD и не описывает поведение системы, если на карте недостаточно средств для отчисления.",
+   "quotes": [
+    "Ф-6. Если на карте недостаточно средств для отчисления — TBD."
+   ],
+   "lines": [
+    32
+   ],
+   "impact": "Невозможно реализовать и протестировать обработку исключительной ситуации, что вызовет сбои в обработке транзакций.",
+   "recommendation": "Описать сценарий поведения системы при нехватке средств на карте.",
+   "suggested_rewrite": "Ф-6. Если на карте недостаточно средств для отчисления, отчисление не производится, операция пропускается.",
+   "source": "llm",
+   "verified": true,
+   "verification_note": "найдены в документе",
+   "critic_verdict": "rejected",
+   "critic_note": "дубль замечания «[RULE-TBD] Незаполненные разделы и заглушки». TBD в критическом сценарии нехватки средств.",
+   "protected": false
+  },
+  {
+   "fid": "X-03",
+   "scope": "requirement",
+   "requirement_ids": [
+    "R-19"
+   ],
+   "criterion": "CORRECT",
+   "rule": "SET_CONSISTENT",
+   "severity": "critical",
+   "title": "Противоречие лимита накоплений",
+   "description": "В функциональных требованиях лимит ограничен 50 000 ₸, а в API — 100 000 ₸.",
+   "quotes": [
+    "Ф-5. Сумма отчислений за календарный месяц не превышает лимита, который клиент задаёт от 1 000 до 50 000 ₸.",
+    "Лимит — целое число тенге от 1 000 до 100 000"
+   ],
+   "lines": [
+    31,
+    101
+   ],
+   "impact": "Неверная бизнес-логика, риск переполнения лимита или ошибки валидации.",
+   "recommendation": "Привести лимиты к единому значению во всех разделах документа.",
+   "suggested_rewrite": "Лимит — целое число тенге от 1 000 до 50 000, обе границы включены.",
+   "source": "llm",
+   "verified": true,
+   "verification_note": "найдены в документе",
+   "critic_verdict": "rejected",
+   "critic_note": "дубль замечания «Противоречие верхнего порога лимита между требованиями и API». Дубль P-04.",
+   "protected": false
+  },
+  {
+   "fid": "X-04",
+   "scope": "set",
+   "requirement_ids": [
+    "Ф-5",
+    "L0101"
+   ],
+   "criterion": "SET_CONSISTENT",
+   "rule": "FIN-BOUNDS",
+   "severity": "critical",
+   "title": "Нарушено правило FIN-BOUNDS — Клиент пытается установить лимит 75 000 ₸. Согласно Ф-5 это невозможно, согласно",
+   "description": "Противоречие в описании лимита: в функциональных требованиях указан диапазон до 50 000 ₸, в API — до 100 000 ₸. Сценарий: Клиент пытается установить лимит 75 000 ₸. Согласно Ф-5 это невозможно, согласно API — допустимо.",
+   "quotes": [
+    "Ф-5. Сумма отчислений за календарный месяц не превышает лимита, который клиент задаёт от 1 000 до 50 000 ₸.",
+    "Лимит — целое число тенге от 1 000 до 100 000, обе границы включены."
+   ],
+   "lines": [
+    31,
+    101
+   ],
+   "impact": "",
+   "recommendation": "Дописать правило в требования и добавить критерий приёмки для этого сценария.",
+   "suggested_rewrite": "",
+   "source": "llm",
+   "verified": true,
+   "verification_note": "найдены в документе",
+   "critic_verdict": "rejected",
+   "critic_note": "дубль замечания «Противоречие верхнего порога лимита между требованиями и API». Дубль P-04.",
+   "protected": false
+  },
+  {
+   "fid": "X-05",
+   "scope": "set",
+   "requirement_ids": [
+    "L0124"
+   ],
+   "criterion": "SET_CONSISTENT",
+   "rule": "API-STATUS",
+   "severity": "major",
+   "title": "Нарушено правило API-STATUS — Клиент передает лимит 500 ₸ (вне диапазона). Система возвращает 200 OK с result ",
+   "description": "Некорректное использование HTTP-кодов: ошибка бизнес-валидации возвращается с кодом 200. Сценарий: Клиент передает лимит 500 ₸ (вне диапазона). Система возвращает 200 OK с result ERROR, что нарушает семантику HTTP.",
+   "quotes": [
+    "200. Ответ в случае успешного выполнения метода. Если лимит вне диапазона, метод также возвращает 200 и result ERROR."
+   ],
+   "lines": [
+    124
+   ],
+   "impact": "",
+   "recommendation": "Дописать правило в требования и добавить критерий приёмки для этого сценария.",
+   "suggested_rewrite": "",
+   "source": "llm",
+   "verified": true,
+   "verification_note": "найдены в документе",
+   "critic_verdict": "rejected",
+   "critic_note": "дубль замечания «Нарушение семантики HTTP-кодов». Дубль P-09.",
+   "protected": false
+  },
+  {
+   "fid": "X-06",
+   "scope": "set",
+   "requirement_ids": [
+    "Ф-5",
+    "L0101"
+   ],
+   "criterion": "SET_CONSISTENT",
+   "rule": "FIN-BOUNDS",
+   "severity": "critical",
+   "title": "Противоречие лимита накоплений",
+   "description": "Функциональное требование Ф-5 ограничивает лимит 50 000 ₸, в то время как API (L0101) разрешает до 100 000 ₸.",
+   "quotes": [
+    "Ф-5. Сумма отчислений за календарный месяц не превышает лимита, который клиент задаёт от 1 000 до 50 000 ₸.",
+    "Лимит — целое число тенге от 1 000 до 100 000, обе границы включены."
+   ],
+   "lines": [
+    31,
+    101
+   ],
+   "impact": "Невозможно однозначно определить допустимый диапазон лимита для реализации.",
+   "recommendation": "Привести требования к единому значению.",
+   "suggested_rewrite": "Установить единый лимит 50 000 ₸ во всех разделах.",
+   "source": "llm",
+   "verified": true,
+   "verification_note": "найдены в документе",
+   "critic_verdict": "rejected",
+   "critic_note": "дубль замечания «Противоречие верхнего порога лимита между требованиями и API». Дубль P-04.",
+   "protected": false
+  },
+  {
+   "fid": "X-07",
+   "scope": "set",
+   "requirement_ids": [
+    "Ф-3",
+    "Ф-4"
+   ],
+   "criterion": "SET_CONSISTENT",
+   "rule": "FIN-STATUS",
+   "severity": "critical",
+   "title": "Противоречие времени списания",
+   "description": "Ф-3 требует списания 'сразу после проведения', а Ф-4 — 'в 23:00'.",
+   "quotes": [
+    "Ф-3. Отчисление списывается с карты и зачисляется на накопительный счёт сразу после проведения каждой покупки.",
+    "Ф-4. Отчисления за день суммируются и списываются с карты одной операцией в 23:00."
+   ],
+   "lines": [
+    29,
+    30
+   ],
+   "impact": "Неопределенность архитектуры списания средств.",
+   "recommendation": "Выбрать одну модель списания.",
+   "suggested_rewrite": "Удалить Ф-3 или Ф-4.",
+   "source": "llm",
+   "verified": true,
+   "verification_note": "найдены в документе",
+   "critic_verdict": "rejected",
+   "critic_note": "дубль замечания «Противоречие между мгновенным и отложенным списанием». Дубль P-02.",
+   "protected": false
+  }
+ ],
+ "rule_signals": [
+  {
+   "fid": "",
+   "scope": "set",
+   "requirement_ids": [],
+   "criterion": "UNAMBIGUOUS",
+   "rule": "",
+   "severity": "minor",
+   "title": "[RULE-WEAK] Размытые формулировки",
+   "description": "Найдены слова без измеримого значения. Каждое нужно проверить: можно ли понять его двумя способами и как проверить тестом.",
+   "quotes": [
+    "Накопления → Копилка. На экране видны переключатель «Округлять покупки», выбор шага округления (100, 500 или 1 000 ₸), поле «Лимит в месяц, ₸», сумма отчислений за месяц и кнопка «Сохранить». Интерфейс должен быть удобным и интуитивно понятным.",
+    "Ф-6. Если на карте недостаточно средств для отчисления — TBD.",
+    "Система должна работать быстро и стабильно при любой нагрузке.",
+    "Приложение читает и сохраняет настройки через дочерний документ «Копилка — REST API». Повторная доставка события процессинга обрабатывается корректно."
+   ],
+   "lines": [
+    22,
+    32,
+    37,
+    41
+   ],
+   "impact": "",
+   "recommendation": "Заменить размытые слова числом, условием или определением.",
+   "suggested_rewrite": "",
+   "source": "rule",
+   "verified": true,
+   "verification_note": "найдено правилом по тексту документа",
+   "critic_verdict": "unchecked",
+   "critic_note": "",
+   "protected": true
+  },
+  {
+   "fid": "",
+   "scope": "set",
+   "requirement_ids": [],
+   "criterion": "SET_COMPLETE",
+   "rule": "",
+   "severity": "major",
+   "title": "[RULE-TBD] Незаполненные разделы и заглушки",
+   "description": "В документе есть пометки о том, что содержание будет добавлено позже.",
+   "quotes": [
+    "Ф-6. Если на карте недостаточно средств для отчисления — TBD.",
+    "заполняются тестировщиками",
+    "Документ (версия/дата) не заполнен. Пункты чек-листа приведены как в шаблоне, отметки не проставлены."
+   ],
+   "lines": [
+    32,
+    44,
+    55
+   ],
+   "impact": "",
+   "recommendation": "Заполнить разделы до передачи в разработку.",
+   "suggested_rewrite": "",
+   "source": "rule",
+   "verified": true,
+   "verification_note": "найдено правилом по тексту документа",
+   "critic_verdict": "unchecked",
+   "critic_note": "",
+   "protected": true
+  },
+  {
+   "fid": "",
+   "scope": "set",
+   "requirement_ids": [],
+   "criterion": "CONFORMING",
+   "rule": "",
+   "severity": "minor",
+   "title": "[RULE-CHECKLIST] Варианты «Да / Нет» без выбора",
+   "description": "В 14 строках остались варианты ответа шаблона без выбора: чек-лист не заполнен. Всего совпадений: 14.",
+   "quotes": [
+    "| Техническое требование зафиксировано и покрывает бизнес-требование | Да / Нет | Да / Нет |  |",
+    "| Функциональная спецификация имеет структурированное описание (по стандарту, шаблону) | Да / Нет | Да / Нет |  |",
+    "| Sequence-диаграммы, предусмотрены взаимодействия систем, компонентов и решений | Да / Нет / Не требуется | Да / Нет / Не требуется |  |"
+   ],
+   "lines": [
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71
+   ],
+   "impact": "",
+   "recommendation": "Заполнить чек-лист и проставить отметки.",
+   "suggested_rewrite": "",
+   "source": "rule",
+   "verified": true,
+   "verification_note": "найдено правилом по тексту документа",
+   "critic_verdict": "unchecked",
+   "critic_note": "",
+   "protected": true
+  },
+  {
+   "fid": "",
+   "scope": "set",
+   "requirement_ids": [],
+   "criterion": "SET_COMPLETE",
+   "rule": "",
+   "severity": "minor",
+   "title": "[RULE-EMPTY] Пустые поля в таблицах",
+   "description": "Поля шаблона заполнены прочерком или пустые строки таблиц.",
+   "quotes": [
+    "| Задача в JIRA | — |",
+    "| Swagger | — |",
+    "| result | string | OK / ERROR | Исход сохранения | — |",
+    "| message | string | При ошибке | Описание ошибки | — |"
+   ],
+   "lines": [
+    14,
+    90,
+    117,
+    120
+   ],
+   "impact": "",
+   "recommendation": "Заполнить поля или явно указать «не применяется» с причиной.",
+   "suggested_rewrite": "",
+   "source": "rule",
+   "verified": true,
+   "verification_note": "найдено правилом по тексту документа",
+   "critic_verdict": "unchecked",
+   "critic_note": "",
+   "protected": true
+  },
+  {
+   "fid": "",
+   "scope": "set",
+   "requirement_ids": [],
+   "criterion": "SET_CONSISTENT",
+   "rule": "",
+   "severity": "major",
+   "title": "[RULE-UNITS] Суммы в разных единицах",
+   "description": "Суммы встречаются и в основной единице, и в дробной («тиын…»). Нужно проверить, описан ли пересчёт при сравнении сумм.",
+   "quotes": [
+    "Хранить идентификатор карты, идентификатор накопительного счёта, сумму покупки в тиынах, сумму отчисления в тенге, шаг округления, месячный лимит и сумму отчислений за месяц.",
+    "Накопления → Копилка. На экране видны переключатель «Округлять покупки», выбор шага округления (100, 500 или 1 000 ₸), поле «Лимит в месяц, ₸», сумма отчислений за месяц и кнопка «Сохранить». Интерфейс должен быть удобным и интуитивно понятным.",
+    "Ф-1. Клиент с активной картой KZT и открытым накопительным счётом включает округление и выбирает шаг: 100, 500 или 1 000 ₸. По умолчанию шаг 100 ₸, округление выключено."
+   ],
+   "lines": [
+    39,
+    22,
+    27
+   ],
+   "impact": "",
+   "recommendation": "Указать единицу хранения и сравнения и правило пересчёта.",
+   "suggested_rewrite": "",
+   "source": "rule",
+   "verified": true,
+   "verification_note": "найдено правилом по тексту документа",
+   "critic_verdict": "unchecked",
+   "critic_note": "",
+   "protected": true
+  },
+  {
+   "fid": "",
+   "scope": "set",
+   "requirement_ids": [],
+   "criterion": "MODIFIABLE",
+   "rule": "",
+   "severity": "minor",
+   "title": "[RULE-VERSION] Не указана версия документа",
+   "description": "Номер версии документа не найден.",
+   "quotes": [
+    "Документ (версия/дата) не заполнен. Пункты чек-листа приведены как в шаблоне, отметки не проставлены.",
+    "| Поддерживается версионность документа / зафиксирована | Да / Нет | Да / Нет |  |"
+   ],
+   "lines": [
+    55,
+    71
+   ],
+   "impact": "",
+   "recommendation": "Указать версию, дату и историю изменений.",
+   "suggested_rewrite": "",
+   "source": "rule",
+   "verified": true,
+   "verification_note": "найдено правилом по тексту документа",
+   "critic_verdict": "unchecked",
+   "critic_note": "",
+   "protected": true
+  },
+  {
+   "fid": "",
+   "scope": "set",
+   "requirement_ids": [],
+   "criterion": "TRACEABLE",
+   "rule": "DOC-TRACE",
+   "severity": "minor",
+   "title": "[RULE-ID] 15 из 22 требований без идентификатора",
+   "description": "У требований R-01 (Цель), R-02 (Дизайн UI), R-10 (НФТ), R-11 (Данные), R-12 (Интеграция), R-13 (КП-1), R-14 (КП-2), R-15 (КП-3), R-16 (КП-4), R-17 (API-общие), R-18 (API-логика), R-19 (API-правила), R-20 (API-req), R-21 (API-resp), R-22 (API-статусы) нет собственного номера в документе: на них нельзя сослаться в тестах, задачах и при изменениях (IEEE 830, п. 4.3, прослеживаемость).",
+   "quotes": [
+    "Помочь клиенту копить незаметно: после каждой покупки разница до округлённой суммы переводится на накопительный счёт «Копилка». Ожидаемый эффект — рос",
+    "На экране видны переключатель «Округлять покупки», выбор шага округления (100, 500 или 1 000 ₸), поле «Лимит в месяц, ₸», сумма отчислений за месяц и ",
+    "Система должна работать быстро и стабильно при любой нагрузке."
+   ],
+   "lines": [
+    18,
+    22,
+    37,
+    39,
+    41,
+    48,
+    49,
+    50,
+    51,
+    84,
+    85,
+    86,
+    87,
+    88,
+    89,
+    96,
+    97,
+    98,
+    100,
+    101,
+    102,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    115,
+    116,
+    117,
+    118,
+    119,
+    120,
+    124,
+    125,
+    126
+   ],
+   "impact": "",
+   "recommendation": "Присвоить каждому требованию уникальный идентификатор (например, НФ-1, Д-1, КП-1).",
+   "suggested_rewrite": "",
+   "source": "rule",
+   "verified": true,
+   "verification_note": "найдено правилом по результатам нарезки",
+   "critic_verdict": "unchecked",
+   "critic_note": "",
+   "protected": true
+  }
+ ],
+ "set_summary": "Документ содержит критические противоречия в бизнес-логике (лимиты, округление) и API, а также значительные пробелы в описании жизненного цикла операций. Набор требований не готов к разработке из-за отсутствия целостности и наличия незаполненных разделов.",
+ "set_scores": [
+  {
+   "criterion": "SET_COMPLETE",
+   "status": "issue",
+   "comment": "Отсутствуют сценарии обработки ошибок, нехватки средств и отмены операций."
+  },
+  {
+   "criterion": "SET_CONSISTENT",
+   "status": "issue",
+   "comment": "Противоречия между Ф-5 и API (лимиты), а также между Ф-4 и Ф-3 (время списания)."
+  },
+  {
+   "criterion": "SET_FEASIBLE",
+   "status": "issue",
+   "comment": "Невозможно реализовать логику при наличии противоречивых требований к лимитам."
+  },
+  {
+   "criterion": "SET_COMPREHENSIBLE",
+   "status": "issue",
+   "comment": "Использование субъективных формулировок и отсутствие определений терминов."
+  },
+  {
+   "criterion": "SET_VALIDATABLE",
+   "status": "issue",
+   "comment": "Критерии приёмки не покрывают все функциональные требования."
+  },
+  {
+   "criterion": "SET_NO_DUPLICATES",
+   "status": "ok",
+   "comment": "Дублирование не выявлено."
+  },
+  {
+   "criterion": "SET_NO_DESIGN",
+   "status": "ok",
+   "comment": "Проектные решения в рамках допустимого."
+  },
+  {
+   "criterion": "SET_NO_TBD",
+   "status": "issue",
+   "comment": "Наличие TBD в Ф-6 и пустых полей в API."
+  },
+  {
+   "criterion": "RANKED",
+   "status": "issue",
+   "comment": "Приоритеты требований не указаны."
+  },
+  {
+   "criterion": "MODIFIABLE",
+   "status": "issue",
+   "comment": "Отсутствует версионность документа."
+  },
+  {
+   "criterion": "TRACEABLE",
+   "status": "issue",
+   "comment": "Многие требования не имеют идентификаторов и связи с критериями приёмки."
+  }
+ ],
+ "scenarios": [
+  {
+   "scenario": "Покупка на 1000 ₸ при шаге 1000 ₸",
+   "rules_applied": [
+    "Ф-2"
+   ],
+   "per_rule": [
+    {
+     "rid": "Ф-2",
+     "result": "Отчисление не делается"
+    }
+   ],
+   "outcome": "Отчисление 0 ₸",
+   "status": "ok",
+   "note": "Соответствует правилу кратности."
+  },
+  {
+   "scenario": "Установка лимита 75 000 ₸",
+   "rules_applied": [
+    "Ф-5",
+    "L0101"
+   ],
+   "per_rule": [
+    {
+     "rid": "Ф-5",
+     "result": "Запрещено"
+    },
+    {
+     "rid": "L0101",
+     "result": "Разрешено"
+    }
+   ],
+   "outcome": "Конфликт",
+   "status": "conflict",
+   "note": "Разные правила для одного параметра."
+  }
+ ],
+ "acceptance_checks": [
+  {
+   "criterion_rid": "R-13",
+   "steps": [
+    {
+     "rid": "R-04",
+     "rule_quote": "отчисление равно разнице между суммой покупки, округлённой вверх до выбранного шага, и суммой покупки",
+     "application": "округление 1 230 ₸ вверх до 100 ₸ дает 1 300 ₸. Разница: 1 300 - 1 230 = 70 ₸."
+    }
+   ],
+   "derived_result": "70 ₸",
+   "stated_result": "70 ₸",
+   "verdict": "match",
+   "explanation": "Расчет соответствует формуле Ф-2."
+  },
+  {
+   "criterion_rid": "R-14",
+   "steps": [
+    {
+     "rid": "R-04",
+     "rule_quote": "отчисление равно разнице между суммой покупки, округлённой вверх до выбранного шага, и суммой покупки",
+     "application": "округление 1 230 ₸ вверх до 1 000 ₸ дает 2 000 ₸. Разница: 2 000 - 1 230 = 770 ₸."
+    }
+   ],
+   "derived_result": "770 ₸",
+   "stated_result": "230 ₸",
+   "verdict": "mismatch",
+   "explanation": "При шаге 1 000 ₸ округление 1 230 ₸ вверх дает 2 000 ₸, отчисление должно быть 770 ₸, а не 230 ₸."
+  },
+  {
+   "criterion_rid": "R-15",
+   "steps": [
+    {
+     "rid": "R-04",
+     "rule_quote": "отчисление равно разнице между суммой покупки, округлённой вверх до выбранного шага, и суммой покупки",
+     "application": "округление 1 210 ₸ вверх до 100 ₸ дает 1 300 ₸. Разница: 1 300 - 1 210 = 90 ₸."
+    },
+    {
+     "rid": "R-07",
+     "rule_quote": "Сумма отчислений за календарный месяц не превышает лимита... После достижения лимита отчисления прекращаются",
+     "application": "Текущая сумма (950) + новое отчисление (90) = 1 040 ₸. Лимит 1 000 ₸ превышен. Отчисление должно быть ограничено остатком до лимита: 1 000 - 950 = 50 ₸."
+    }
+   ],
+   "derived_result": "50 ₸",
+   "stated_result": "90 ₸",
+   "verdict": "mismatch",
+   "explanation": "С учетом лимита 1 000 ₸ и уже накопленных 950 ₸, система должна отчислить только 50 ₸, чтобы не превысить лимит."
+  },
+  {
+   "criterion_rid": "R-16",
+   "steps": [
+    {
+     "rid": "R-04",
+     "rule_quote": "Если сумма покупки кратна шагу, отчисление не делается.",
+     "application": "2 000 ₸ кратно 500 ₸ (2 000 / 500 = 4). Отчисление не делается."
+    }
+   ],
+   "derived_result": "Отчисление не делается",
+   "stated_result": "Отчисление не делается",
+   "verdict": "match",
+   "explanation": "Результат соответствует правилу кратности Ф-2."
+  }
+ ],
+ "uncovered_requirements": [
+  "R-03",
+  "R-05",
+  "R-06",
+  "R-08",
+  "R-09"
+ ],
+ "rule_checks": [
+  {
+   "code": "FIN-BOUNDS",
+   "status": "violated",
+   "explanation": "Противоречие в описании лимита: в функциональных требованиях указан диапазон до 50 000 ₸, в API — до 100 000 ₸.",
+   "scenario": "Клиент пытается установить лимит 75 000 ₸. Согласно Ф-5 это невозможно, согласно API — допустимо.",
+   "requirement_ids": [
+    "Ф-5",
+    "L0101"
+   ]
+  },
+  {
+   "code": "FIN-STATUS",
+   "status": "missing",
+   "explanation": "Не определено, какой статус операции (авторизация или проводка) инициирует расчет отчисления.",
+   "scenario": "Покупка совершена (авторизация), но еще не проведена (posting). Будет ли списано отчисление сейчас или ждать клиринга?",
+   "requirement_ids": [
+    "Ф-3"
+   ]
+  },
+  {
+   "code": "API-STATUS",
+   "status": "violated",
+   "explanation": "Некорректное использование HTTP-кодов: ошибка бизнес-валидации возвращается с кодом 200.",
+   "scenario": "Клиент передает лимит 500 ₸ (вне диапазона). Система возвращает 200 OK с result ERROR, что нарушает семантику HTTP.",
+   "requirement_ids": [
+    "L0124"
+   ]
+  },
+  {
+   "code": "DOC-HYGIENE",
+   "status": "violated",
+   "explanation": "Документ не заполнен: отсутствуют версия, дата, автор и результаты ревью.",
+   "scenario": "Отсутствие версионности и подтверждения ревью делает невозможным контроль изменений.",
+   "requirement_ids": [
+    "L0055"
+   ]
+  },
+  {
+   "code": "FIN-REVERSAL",
+   "status": "missing",
+   "explanation": "Не описано поведение системы при возврате покупки (refund).",
+   "scenario": "Клиент совершил покупку, отчисление ушло в копилку. Затем клиент сделал возврат товара. Нужно ли сторнировать отчисление?",
+   "requirement_ids": [
+    "Ф-2"
+   ]
+  }
+ ],
+ "questions": [
+  {
+   "qid": "Q-01",
+   "priority": "high",
+   "question": "Какое событие является триггером для расчета отчисления: авторизация (блокировка средств) или проводка (клиринг)?",
+   "why": "От этого зависит корректность списания средств и обработка возвратов, так как Ф-3 требует списания 'сразу после проведения'.",
+   "options": [
+    "а) Авторизация",
+    "б) Проводка (клиринг)"
+   ],
+   "finding_ids": [
+    "F-03"
+   ],
+   "requirement_ids": [
+    "Ф-3"
+   ],
+   "addressee": "Архитектор / Аналитик",
+   "answer": "",
+   "round": 1
+  },
+  {
+   "qid": "Q-02",
+   "priority": "high",
+   "question": "Как система должна обрабатывать возврат покупки (refund), если отчисление уже было совершено?",
+   "why": "Отсутствие логики сторнирования приведет к некорректному накоплению средств на счете клиента.",
+   "options": [
+    "а) Сторнировать отчисление",
+    "б) Не сторнировать",
+    "в) Другое"
+   ],
+   "finding_ids": [
+    "F-09"
+   ],
+   "requirement_ids": [
+    "Ф-2"
+   ],
+   "addressee": "Бизнес-владелец",
+   "answer": "",
+   "round": 1
+  },
+  {
+   "qid": "Q-03",
+   "priority": "high",
+   "question": "Какое поведение системы при недостаточности средств на карте для списания отчисления (Ф-6)?",
+   "why": "Без этого правила невозможно реализовать логику обработки транзакций.",
+   "options": [
+    "а) Отменять отчисление",
+    "б) Списывать частично",
+    "в) Ставить в очередь на списание"
+   ],
+   "finding_ids": [
+    "F-06"
+   ],
+   "requirement_ids": [
+    "Ф-6"
+   ],
+   "addressee": "Бизнес-владелец",
+   "answer": "",
+   "round": 1
+  },
+  {
+   "qid": "Q-04",
+   "priority": "high",
+   "question": "Каков верхний порог лимита отчислений в месяц?",
+   "why": "Противоречие между Ф-5 (50 000 ₸) и спецификацией API (100 000 ₸) не позволяет настроить валидацию.",
+   "options": [
+    "а) 50 000 ₸",
+    "б) 100 000 ₸"
+   ],
+   "finding_ids": [
+    "F-04"
+   ],
+   "requirement_ids": [
+    "Ф-5",
+    "L0101"
+   ],
+   "addressee": "Аналитик",
+   "answer": "",
+   "round": 1
+  },
+  {
+   "qid": "Q-05",
+   "priority": "medium",
+   "question": "По какому курсу и на какой момент времени рассчитывается отчисление для покупок в иностранной валюте?",
+   "why": "Ф-7 требует расчета, но не определяет механизм конвертации, что приведет к ошибкам в расчетах.",
+   "options": [
+    "а) Курс на момент авторизации",
+    "б) Курс на момент проводки",
+    "в) Другое"
+   ],
+   "finding_ids": [
+    "F-07"
+   ],
+   "requirement_ids": [
+    "Ф-7"
+   ],
+   "addressee": "Архитектор",
+   "answer": "",
+   "round": 1
+  }
+ ],
+ "checklist": [
+  {
+   "item": "Техническое требование зафиксировано и покрывает бизнес-требование",
+   "status": "Частично",
+   "justification": "Есть противоречия в расчетах (КП-2, КП-3) и лимитах.",
+   "finding_ids": [
+    "F-01",
+    "F-04",
+    "F-05"
+   ]
+  },
+  {
+   "item": "Функциональная спецификация имеет структурированное описание по шаблону",
+   "status": "Частично",
+   "justification": "Отсутствуют критерии приемки для ряда требований, есть TBD.",
+   "finding_ids": [
+    "F-06",
+    "F-08"
+   ]
+  },
+  {
+   "item": "Описаны взаимодействия систем и компонентов (sequence-диаграммы)",
+   "status": "Да",
+   "justification": "Диаграмма присутствует в п. L0035.",
+   "finding_ids": []
+  },
+  {
+   "item": "Требование покрывает спецификацию UX/UI",
+   "status": "Да",
+   "justification": "UI описан в п. L0022.",
+   "finding_ids": []
+  },
+  {
+   "item": "Предусмотрена схема отката или скрытия функционала",
+   "status": "Нет",
+   "justification": "Раздел не заполнен.",
+   "finding_ids": [
+    "F-06"
+   ]
+  },
+  {
+   "item": "Требование может быть протестировано",
+   "status": "Нет",
+   "justification": "НФТ (быстро/стабильно) неизмеримы, отсутствуют критерии для ряда функций.",
+   "finding_ids": [
+    "F-08",
+    "F-10"
+   ]
+  },
+  {
+   "item": "Описаны модель данных или поток данных",
+   "status": "Да",
+   "justification": "Данные описаны в п. L0039.",
+   "finding_ids": []
+  },
+  {
+   "item": "Нет противоречий и явных операционных рисков",
+   "status": "Нет",
+   "justification": "Противоречия в логике списания (мгновенное vs 23:00) и расчетах.",
+   "finding_ids": [
+    "F-02",
+    "F-01",
+    "F-05"
+   ]
+  },
+  {
+   "item": "Описана архитектура, есть согласование с архитекторами",
+   "status": "Нет",
+   "justification": "Раздел согласования пуст.",
+   "finding_ids": [
+    "F-15"
+   ]
+  },
+  {
+   "item": "Изменения, влияющие на другие системы, согласованы с ответственными",
+   "status": "Нет",
+   "justification": "Раздел согласования пуст.",
+   "finding_ids": [
+    "F-15"
+   ]
+  },
+  {
+   "item": "Нет рисков информационной безопасности",
+   "status": "Нет данных",
+   "justification": "Раздел не заполнен.",
+   "finding_ids": []
+  },
+  {
+   "item": "Есть схема полного бизнес-процесса и реализуемой части",
+   "status": "Да",
+   "justification": "BPMN схема упомянута в п. L0024.",
+   "finding_ids": []
+  },
+  {
+   "item": "Интеграционное взаимодействие описано чётко",
+   "status": "Частично",
+   "justification": "Отсутствует URL для Prod, нарушение семантики HTTP-кодов.",
+   "finding_ids": [
+    "F-12",
+    "F-13"
+   ]
+  },
+  {
+   "item": "Документ версионирован",
+   "status": "Нет",
+   "justification": "Версия и дата не указаны.",
+   "finding_ids": [
+    "F-15"
+   ]
+  }
+ ],
+ "clarification_log": [],
+ "resolved_finding_ids": [],
+ "verdict_after_clarification": "",
+ "verdict": {
+  "ready_for_development": "нет",
+  "ready_for_testing": "нет",
+  "summary": "Документ содержит критические противоречия в бизнес-логике (списание средств, расчеты округления) и отсутствие описания обработки исключительных ситуаций. Начинать разработку нельзя до устранения логических конфликтов и уточнения TBD-пунктов.",
+  "top_fixes": [
+   "Устранить противоречие между мгновенным списанием (Ф-3) и списанием в 23:00 (Ф-4) (fid: F-02).",
+   "Исправить ошибки в расчетах критериев приемки КП-2 и КП-3 (fid: F-01, F-05).",
+   "Устранить противоречие в лимитах между Ф-5 и API (fid: F-04).",
+   "Определить логику обработки возвратов (refund) и недостаточности средств (fid: F-09, F-06).",
+   "Заполнить метаданные документа (версия, дата, согласования) (fid: F-15)."
+  ]
+ }
+}

@@ -26,6 +26,45 @@ from .report import ReportWriter, write_reports
 from .schemas import AuditResult
 
 
+def apply_round(auditor: Auditor, result: AuditResult, doc, answers: dict[str, str], log,
+                followup: bool = True):
+    """Один раунд уточнения: ответы автора → пересмотр выводов → вопросы следующего раунда.
+
+    Возвращает (result, новые вопросы, закрытые fid, открытые замечания). Используется CLI и сайтом.
+    """
+    cur_round = max((q.round for q in result.questions), default=1)
+    log(f"Раунд {cur_round}: новых ответов автора {len(answers)}. Модель: {auditor.s.model}. Пересматриваю выводы…")
+    new_log = auditor.clarify(doc, result.findings, result.questions, answers)
+    for item in new_log:
+        item.setdefault("round", cur_round)
+    result.clarification_log = list(result.clarification_log) + new_log
+
+    resolved = set(result.resolved_finding_ids)
+    for item in result.clarification_log:
+        resolved.update(x for x in (item.get("resolved_finding_ids") or []) if isinstance(x, str))
+    result.resolved_finding_ids = sorted(resolved)
+    open_f = [f for f in result.findings if f.fid not in resolved]
+    sev = {f.severity for f in open_f}
+    result.verdict_after_clarification = "нет" if "critical" in sev else "условно" if "major" in sev else "да"
+    log(f"Закрыто ответами: {len(resolved)} из {len(result.findings)}; открыто: {len(open_f)}.")
+
+    new_q = []
+    if open_f and followup:
+        log(f"Раунд {cur_round + 1}: готовлю вопросы по {len(open_f)} открытым замечаниям…")
+        try:
+            new_q = auditor.followup_questions(doc, open_f, result.questions, result.clarification_log,
+                                               cur_round + 1)
+            result.questions = list(result.questions) + new_q
+        except LLMError as exc:
+            log(f"  ! вопросы следующего раунда не получены: {exc}")
+
+    p = result.passport
+    p.warnings = list(p.warnings) + [
+        f"Раунд уточнения {cur_round} добавлен {datetime.now():%Y-%m-%d %H:%M} "
+        f"(модель {auditor.llm.model_label()}); остальные разделы — из прогона {p.run_started}."]
+    return result, new_q, resolved, open_f
+
+
 def main(argv: list[str] | None = None) -> int:
     for stream in (sys.stdout, sys.stderr):
         try:
@@ -55,37 +94,10 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         settings = load_settings(args.env)
         auditor = Auditor(settings, log=log)
-        cur_round = max((q.round for q in result.questions), default=1)
-        log(f"Раунд {cur_round}: новых ответов автора {len(answers)}. Модель: {settings.model}. Пересматриваю выводы…")
-        new_log = auditor.clarify(doc, result.findings, result.questions, answers)
-        for item in new_log:
-            item.setdefault("round", cur_round)
-        result.clarification_log = list(result.clarification_log) + new_log
+        result, new_q, resolved, open_f = apply_round(auditor, result, doc, answers, log,
+                                                      followup=not args.no_followup)
+        unanswered = [q for q in result.questions if not q.answer and q not in new_q]
 
-        resolved = set(result.resolved_finding_ids)
-        for item in result.clarification_log:
-            resolved.update(x for x in (item.get("resolved_finding_ids") or []) if isinstance(x, str))
-        result.resolved_finding_ids = sorted(resolved)
-        open_f = [f for f in result.findings if f.fid not in resolved]
-        sev = {f.severity for f in open_f}
-        result.verdict_after_clarification = "нет" if "critical" in sev else "условно" if "major" in sev else "да"
-        log(f"Закрыто ответами: {len(resolved)} из {len(result.findings)}; открыто: {len(open_f)}.")
-
-        new_q = []
-        unanswered = [q for q in result.questions if not q.answer]
-        if open_f and not args.no_followup:
-            log(f"Раунд {cur_round + 1}: готовлю вопросы по {len(open_f)} открытым замечаниям…")
-            try:
-                new_q = auditor.followup_questions(doc, open_f, result.questions, result.clarification_log,
-                                                   cur_round + 1)
-                result.questions = list(result.questions) + new_q
-            except LLMError as exc:
-                log(f"  ! вопросы следующего раунда не получены: {exc}")
-
-        p = result.passport
-        p.warnings = list(p.warnings) + [
-            f"Раунд уточнения {cur_round} добавлен {datetime.now():%Y-%m-%d %H:%M} командой tz_auditor.clarify "
-            f"(модель {auditor.llm.model_label()}); остальные разделы — из прогона {p.run_started}."]
         files = write_reports(result, doc, args.output)
 
         # Шаблон ответов следующего раунда: только вопросы без ответа.

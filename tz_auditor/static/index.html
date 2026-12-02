@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ТЗ-Аудитор</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Рабочий документ аудитора: ТЗ слева, пометки на полях справа. Белая бумага, тёмные чернила,
+   бирюзовая пометка, красный и янтарный — существенность. Шрифты: Manrope, Inter; без сети — системные. */
+:root{color-scheme:light dark;
+--bg:light-dark(#F3F5F8,#0C111B);--paper:light-dark(#FFFFFF,#141B29);--line:light-dark(#E2E7EE,#243047);--ink:light-dark(#0F172A,#E8EDF5);--soft:light-dark(#526075,#9AA8BE);
+--teal:light-dark(#0F766E,#2DD4BF);--tealbg:light-dark(#E3F6F3,#0E2E2C);--red:light-dark(#B91C1C,#F87171);--redbg:light-dark(#FDECEC,#3A1518);
+--amb:light-dark(#A15C07,#FBBF24);--ambbg:light-dark(#FEF4DE,#352A0E);--grn:light-dark(#047857,#34D399);--grnbg:light-dark(#E3F7EE,#0F3125);--mark:light-dark(#FFF3B0,#4A3F0A)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Manrope,Inter,"Segoe UI",sans-serif;margin:0;line-height:1.15;text-wrap:balance}
+h1{font-size:clamp(28px,3.2vw,40px);font-weight:800}h2{font-size:24px;font-weight:800}h3{font-size:17px;font-weight:700}
+button{font:inherit;cursor:pointer}a{color:var(--teal)}
+.wrap{max-width:1360px;margin:0 auto;padding:0 max(3vw,14px)}
+header{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line)}
+.hb{display:flex;align-items:center;gap:14px;flex-wrap:wrap;min-height:62px;padding-block:8px}
+.logo{font:800 20px Manrope,Inter,sans-serif;display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none}
+.logo svg{width:30px;height:30px}
+.sp{flex:1}
+.pill{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:7px 14px;font-weight:600;font-size:14px;white-space:nowrap}
+.v-no{background:var(--redbg);color:var(--red)}.v-cond{background:var(--ambbg);color:var(--amb)}.v-yes{background:var(--grnbg);color:var(--grn)}.v-idle{background:var(--bg);color:var(--soft)}
+main.wrap{padding-top:26px;padding-bottom:60px}
+.note{font-size:13px;color:var(--soft)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:22px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px;align-items:start}
+.btn{border:0;border-radius:10px;padding:11px 20px;min-height:44px;font-weight:600;background:var(--teal);color:light-dark(#fff,#06201D)}
+.btn.ghost{background:transparent;color:var(--teal);border:1.5px solid var(--teal)}
+.btn:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+/* главная */
+.drop{border:2px dashed var(--teal);border-radius:16px;background:var(--tealbg);padding:34px;text-align:center;transition:background .2s}
+.drop.over{background:var(--grnbg)}
+.drop p{margin:8px 0 16px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:12px}
+.tile{display:block;text-decoration:none;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 16px;color:var(--ink);min-height:64px}
+.tile:hover{border-color:var(--teal)}
+.tile b{display:block}.tile small{color:var(--soft);font-size:13px}
+.ext{font:600 12px 'JetBrains Mono',monospace;background:var(--bg);border-radius:6px;padding:3px 7px;margin-right:6px}
+.rows{display:grid;gap:8px;margin-top:12px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 16px;text-align:left;color:var(--ink)}
+.sec{margin-top:34px}
+/* ход проверки */
+.timeline{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 6px}
+.ver{border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:10px 14px;text-align:left;color:var(--ink);min-width:190px}
+.ver[aria-pressed=true]{border-color:var(--teal);box-shadow:0 0 0 2px var(--tealbg)}
+.ver small{display:block;color:var(--soft);font-size:12px}
+.arrow{align-self:center;color:var(--soft)}
+.steps{display:grid;gap:7px;margin-top:14px}
+.st{display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;align-items:center;padding:9px 14px;border-radius:10px;border:1px solid var(--line);background:var(--paper);opacity:.45}
+.st.on,.st.done{opacity:1}.st.on{border-color:var(--teal)}
+.st .n{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 13px Manrope,sans-serif;background:var(--bg)}
+.st.done .n{background:var(--teal);color:light-dark(#fff,#06201D)}
+.st.on .n{animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px var(--tealbg)}}
+.grp{font-size:12px;color:var(--soft)}
+.log{font:12px/1.55 'JetBrains Mono',monospace;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px;height:360px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.err{background:var(--redbg);color:var(--red);border-radius:12px;padding:14px 16px;margin-top:14px}
+/* вкладки */
+nav.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);margin-top:18px}
+nav.tabs button{flex:none;border:0;background:none;padding:11px 14px;border-bottom:3px solid transparent;color:var(--soft);font-weight:600;min-height:44px}
+nav.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--teal)}
+.panel{padding-top:20px}
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px}
+.big{font:800 clamp(32px,4vw,52px)/1 Manrope,Inter,sans-serif;margin:6px 0 12px}
+.sev{display:grid;gap:10px;margin-top:8px}
+.sev div{display:grid;grid-template-columns:130px minmax(0,1fr) 34px;gap:10px;align-items:center;font-size:14px}
+.sev i{height:12px;border-radius:9px;display:block}.sev em{font-style:normal;text-align:right;font-weight:600}
+.meter{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin:10px 0}.meter b{display:block;height:100%;background:var(--grn);transition:width .6s}
+ol.fix{padding-left:20px;margin:10px 0 0}ol.fix li{margin-bottom:8px}
+.doc{position:relative;height:min(70vh,740px);overflow:auto;background:var(--paper);border:1px solid var(--line);border-radius:14px;font:13px/1.6 'JetBrains Mono',Consolas,monospace}
+.dl{display:grid;grid-template-columns:44px minmax(0,1fr);padding-right:12px}
+.dl span{color:var(--soft);text-align:right;padding-right:12px;user-select:none;opacity:.7}
+.dl code{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}
+.dl.hl{background:var(--mark)}.dl.hl span{color:var(--ink);opacity:1}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chip{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:7px 14px;font-size:14px;min-height:38px;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.list{display:grid;gap:8px;max-height:320px;overflow:auto;padding-right:4px}
+.it{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;text-align:left;border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:10px 12px;color:var(--ink);font-size:14px}
+.it[aria-current=true]{border:2px solid var(--teal)}.it.ok{opacity:.6}
+.tag{font:600 12px Inter,sans-serif;border-radius:6px;padding:3px 8px;white-space:nowrap;height:fit-content}
+.critical{background:var(--redbg);color:var(--red)}.major{background:var(--ambbg);color:var(--amb)}.minor{background:var(--bg);color:var(--soft)}
+.det dl{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px 14px;margin:14px 0 0;font-size:15px}
+.det dt{color:var(--soft);font-size:14px}.det dd{margin:0}
+blockquote{margin:0 0 6px;padding:8px 12px;border-left:3px solid var(--teal);background:var(--tealbg);border-radius:0 8px 8px 0;font-size:14px}
+.okm{color:var(--grn);font-weight:600}
+.q{border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:18px;margin-top:12px}
+.qh{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--soft);margin-bottom:8px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:7px 10px;border-radius:8px;cursor:pointer;font-size:15px}
+.opt:hover{background:var(--bg)}.opt input{margin-top:4px;accent-color:var(--teal);width:18px;height:18px;flex:none}
+textarea{width:100%;font:15px/1.5 Inter,sans-serif;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--bg);color:var(--ink);min-height:64px;margin-top:8px}
+.eff{margin-top:10px;border-radius:10px;padding:12px 14px;background:var(--grnbg);font-size:15px}.eff b{color:var(--grn)}
+.ans{margin-top:8px;padding:10px 12px;border-radius:8px;background:var(--bg);font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:15px;background:var(--paper)}
+th{text-align:left;font-size:13px;color:var(--soft);font-weight:600;padding:10px 12px;border-bottom:1px solid var(--line)}
+td{padding:12px;border-bottom:1px solid var(--line);vertical-align:top}
+.s-yes{color:var(--grn);font-weight:600}.s-part{color:var(--amb);font-weight:600}.s-no{color:var(--red);font-weight:600}
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:10px}.cmp div{border-radius:10px;padding:12px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
+.kpi{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px}
+.kpi b{display:block;font:800 clamp(26px,3vw,34px)/1.1 Manrope,Inter,sans-serif;color:var(--teal)}.kpi span{font-size:14px;color:var(--soft)}
+[hidden]{display:none!important}
+@media(max-width:900px){.grid2,.hero{grid-template-columns:minmax(0,1fr)}.doc{height:50vh}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.det dl{grid-template-columns:minmax(0,1fr)}.cmp{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr)}
+table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--soft)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap hb">
+ <a class="logo" href="#"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="3" width="19" height="25" rx="3" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M9 10h11M9 15h11M9 20h6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="22" cy="22" r="6" fill="var(--paper)" stroke="var(--teal)" stroke-width="2.6"/><path d="M26.5 26.5 30 30" stroke="var(--teal)" stroke-width="2.6" stroke-linecap="round"/></svg>ТЗ-Аудитор</a>
+ <span class="note">второй аудитор для каждого технического задания</span>
+ <span class="sp"></span>
+ <span class="pill v-idle" id="health">Проверяю модель…</span>
+</div></header>
+<main class="wrap" id="app"></main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SEV={critical:'Критично',major:'Существенно',minor:'Незначительно'};
+const VERD={'нет':['v-no','Нельзя начинать'],'условно':['v-cond','Условно'],'да':['v-yes','Можно начинать']};
+const vtxt=v=>(VERD[v]||['v-idle',v||'—']);
+const STEPS=[['Без ИИ','Чтение документа и нумерация строк'],['Без ИИ','Правила-линтер'],['ИИ','Нарезка на требования'],['ИИ','9 критериев ISO 29148 для каждого'],['ИИ','Пересчёт критериев приёмки'],['ИИ','Финансовая методика и попарная сверка'],['ИИ','Пограничные сценарии'],['Без ИИ','Проверка цитат по документу'],['Контроль','Независимый критик'],['Контроль','Вопросы, чек-лист и вердикт']];
+const api=async(u,o)=>{const r=await fetch(u,o);const j=await r.json().catch(()=>({error:'Сервер не ответил'}));if(!r.ok)throw new Error(j.error||('Ошибка '+r.status));return j};
+let S={run:null,ver:null,data:null,doc:null,tab:'sum',sel:null,filt:'all',poll:null,timer:null};
+
+/* ---------- модель ---------- */
+api('/api/health').then(h=>{const p=$('#health');if(h.ok){p.className='pill v-yes';p.textContent='Модель: '+h.model}else{p.className='pill v-no';p.textContent='Нет ключа модели';p.title=h.error}}).catch(()=>{});
+
+/* ---------- маршруты ---------- */
+function route(){clearTimeout(S.poll);clearInterval(S.timer);const h=location.hash.slice(1);
+ if(h.startsWith('run-'))openRun(h.slice(4));else home()}
+addEventListener('hashchange',route);
+
+/* ---------- главная ---------- */
+async function home(){S.run=null;
+ $('#app').innerHTML=`<div class="grid2"><div><h1>Проверьте ТЗ до того, как по нему начнут писать код</h1>
+ <p>Агент находит противоречия и пропуски, подкрепляет каждое замечание цитатой с номером строки, задаёт автору уточняющие вопросы и пересматривает вердикт по ответам.</p></div>
+ <div class="drop" id="drop"><h3>Загрузите техническое задание</h3><p class="note">PDF, DOCX, MD, TXT или HTML, до 50 МБ. Файл остаётся на этом компьютере.</p>
+ <label class="btn" tabindex="0" style="display:inline-block">Выбрать файл<input type="file" id="file" hidden accept=".pdf,.docx,.doc,.md,.txt,.html,.htm"></label><p class="note" id="upmsg" style="margin:12px 0 0">или перетащите файл сюда</p></div></div>
+ <div class="sec"><h2>Готовые прогоны</h2><p class="note">Открываются мгновенно: записанные результаты агента, включая два раунда уточнения.</p><div class="tiles" id="ex"></div></div>
+ <div class="sec"><h2>Проверить пример одной кнопкой</h2><p class="note">Агент запустится по-настоящему. Битые файлы отвечают сразу, полноценная проверка ТЗ идёт 10–15 минут.</p><div class="tiles" id="smp"></div></div>
+ <div class="sec"><h2>Ваши проверки</h2><div class="rows" id="mine"><p class="note">Пока нет. Загрузите файл выше.</p></div></div>`;
+ const f=$('#file'),d=$('#drop');f.onchange=()=>f.files[0]&&upload(f.files[0]);
+ d.ondragover=e=>{e.preventDefault();d.classList.add('over')};d.ondragleave=()=>d.classList.remove('over');
+ d.ondrop=e=>{e.preventDefault();d.classList.remove('over');e.dataTransfer.files[0]&&upload(e.dataTransfer.files[0])};
+ d.querySelector('label').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f.click()}};
+ const [runs,smp]=await Promise.all([api('/api/runs'),api('/api/samples')]);
+ const ex=runs.filter(r=>r.kind==='example');
+ $('#ex').innerHTML=ex.map(r=>{const vs=r.versions,l=vs[vs.length-1]||{},[c,t]=vtxt(l.verdict);
+  return`<a class="tile" href="#run-${esc(r.id)}"><b>${esc(r.name)}</b><small>${vs.map((v,i)=>i?`раунд ${i}: закрыто ${v.resolved}/${v.total}`:`${v.total} замечаний`).join(' → ')}</small><br><span class="pill ${c}" style="margin-top:8px">${esc(t)}</span></a>`}).join('')||'<p class="note">Нет файлов в reports/.</p>';
+ $('#smp').innerHTML=smp.map(s=>`<button class="tile" data-p="${esc(s.path)}"><b><span class="ext">${esc(s.path.split('.').pop().toUpperCase())}</span>${esc(s.title)}</b><small>${esc(s.note)}</small></button>`).join('');
+ $('#smp').onclick=async e=>{const b=e.target.closest('[data-p]');if(!b)return;b.disabled=true;try{const r=await api('/api/sample',{method:'POST',body:JSON.stringify({path:b.dataset.p})});location.hash='run-'+r.id}catch(x){b.disabled=false;alertMsg(x.message)}};
+ const mine=runs.filter(r=>r.kind==='live');
+ if(mine.length)$('#mine').innerHTML=mine.map(r=>{const l=r.versions[r.versions.length-1]||{},[c,t]=r.status==='error'?['v-no','Ошибка']:r.status==='done'?vtxt(l.verdict):['v-idle','Идёт проверка…'];
+  return`<a class="row" href="#run-${esc(r.id)}"><span><b>${esc(r.name)}</b><br><span class="note">${esc(r.created)}${l.total!=null?` · ${l.total} замечаний${r.versions.length>1?`, закрыто ${l.resolved}`:''}`:''}</span></span><span class="note">${r.versions.length>1?'раундов: '+(r.versions.length-1):''}</span><span class="pill ${c}">${esc(t)}</span></a>`}).join('')}
+function alertMsg(m){const u=$('#upmsg');if(u){u.textContent=m;u.style.color='var(--red)'}}
+async function upload(file){const u=$('#upmsg');u.style.color='';u.textContent='Загружаю '+file.name+'…';
+ try{const r=await api('/api/upload',{method:'POST',headers:{'X-Filename':encodeURIComponent(file.name)},body:file});location.hash='run-'+r.id}catch(x){alertMsg(x.message)}}
+
+/* ---------- проверка ---------- */
+async function openRun(id,keepVer){let r;try{r=await api('/api/runs/'+id)}catch(x){$('#app').innerHTML=`<p class="err">${esc(x.message)}</p><a href="#">← На главную</a>`;return}
+ const first=!S.run||S.run.id!==id;S.run=r;
+ if(first){S.ver=null;S.data=null;S.doc=null;S.tab='sum';S.sel=null;
+  $('#app').innerHTML=`<p><a href="#">← Все проверки</a></p><div class="hb" style="padding:0"><div><h1 id="rtitle"></h1><p class="note" id="rsub"></p></div><span class="sp"></span><span class="pill v-idle" id="rverd"></span></div>
+  <div class="timeline" id="tl"></div><div id="live"></div><div id="rep"></div>`;
+  api('/api/runs/'+id+'/doc').then(d=>{S.doc=d;if(S.tab==='find')drawFind()}).catch(()=>{})}
+ $('#rtitle').textContent=r.name;
+ $('#rsub').textContent=(r.kind==='live'?'Загружено ':'Записанный прогон · ')+r.created+(r.versions.length?' · модель '+(r.versions[r.versions.length-1].model||''):'');
+ drawTimeline();drawLive();
+ const busy=r.status==='running'||r.status==='clarifying'||r.status==='queued';
+ if(r.versions.length){const want=keepVer!=null?keepVer:r.versions.length-1;if(S.ver!==want||!S.data)await loadVer(want);else if(!busy)drawReport()}
+ if(busy)S.poll=setTimeout(()=>openRun(id,S.ver===S.run.versions.length-1?null:S.ver),1500)}
+function drawTimeline(){const r=S.run;
+ $('#tl').innerHTML=r.versions.map((v,i)=>{const [c,t]=vtxt(v.verdict);
+  return`${i?'<span class="arrow">→</span>':''}<button class="ver" data-v="${i}" aria-pressed="${i===S.ver}"><b>${i?'Раунд '+i+': ответы автора':'Проверка ТЗ'}</b><small>${i?`закрыто ${v.resolved} из ${v.total}`:`${v.total} замечаний, ${v.questions} вопросов`}</small><span class="pill ${c}" style="margin-top:6px;padding:3px 10px">${esc(t)}</span></button>`}).join('')+
+  (r.status==='clarifying'?'<span class="arrow">→</span><span class="ver"><b>Раунд '+r.versions.length+'</b><small>агент пересматривает выводы…</small></span>':'');
+ $('#tl').onclick=e=>{const b=e.target.closest('[data-v]');if(b)loadVer(+b.dataset.v)};
+ const l=r.versions[S.ver??r.versions.length-1];const p=$('#rverd');if(l){const[c,t]=vtxt(l.verdict);p.className='pill '+c;p.textContent=t}else{p.className='pill v-idle';p.textContent=r.status==='error'?'Ошибка':'Идёт проверка'}}
+function drawLive(){const r=S.run,el=$('#live');
+ if(r.status==='running'||r.status==='queued'){
+  el.innerHTML=`<div class="grid2" style="margin-top:10px"><div class="card"><h2>Идёт проверка <span class="note" id="el"></span></h2><p class="note">${esc(r.step_title||'Запуск')}</p><div class="steps">${STEPS.map((s,i)=>`<div class="st ${i+1<r.step?'done':i+1===r.step?'on':''}"><span class="n">${i+1}</span><span><b>${esc(s[1])}</b><br><span class="grp">${esc(s[0])}</span></span></div>`).join('')}</div>
+  <p class="note" style="margin-top:12px">Если модель перегружена, агент сам повторяет запрос или переключается на резервную модель — это видно в журнале.</p></div>
+  <div><h3>Журнал агента</h3><div class="log" id="lg">${esc((r.log||[]).join('\n'))}</div></div></div>`;
+  const lg=$('#lg');lg.scrollTop=lg.scrollHeight;tick()}
+ else if(r.status==='clarifying'){el.innerHTML=`<div class="card" style="margin-top:10px"><h3>Агент пересматривает выводы по вашим ответам <span class="note" id="el"></span></h3><p class="note">Затем задаст вопросы следующего раунда только по открытым замечаниям.</p><div class="log" style="height:180px" id="lg">${esc((r.log||[]).slice(-40).join('\n'))}</div></div>`;const lg=$('#lg');lg.scrollTop=lg.scrollHeight;tick()}
+ else if(r.status==='error'){el.innerHTML=`<div class="err"><b>${esc(r.error)}</b></div>${r.kind==='live'&&!r.versions.length?'<p><button class="btn" id="retry">Повторить</button></p>':''}<details style="margin-top:10px"><summary>Журнал агента</summary><div class="log">${esc((r.log||[]).join('\n'))}</div></details>`;
+  const b=$('#retry');if(b)b.onclick=async()=>{b.disabled=true;await api(`/api/runs/${r.id}/retry`,{method:'POST'});openRun(r.id)}}
+ else if(r.error)el.innerHTML=`<div class="err"><b>Последний раунд не выполнен.</b> ${esc(r.error)}<br><span class="note">Предыдущая версия отчёта ниже; можно отправить ответы ещё раз.</span></div>`;
+ else el.innerHTML=''}
+function tick(){clearInterval(S.timer);const st=S.run.started&&new Date(S.run.started.replace(' ','T'));if(!st)return;
+ const f=()=>{const e=$('#el');if(!e)return;const s=Math.max(0,Math.round((Date.now()-st)/1000));e.textContent=`· ${Math.floor(s/60)} мин ${String(s%60).padStart(2,'0')} с`};f();S.timer=setInterval(f,1000)}
+async function loadVer(n){S.ver=n;S.data=await api(`/api/runs/${S.run.id}/v/${n}`);
+ if(!S.sel||!S.data.findings.some(f=>f.fid===S.sel))S.sel=S.data.findings[0]?.fid;drawTimeline();drawReport()}
+
+/* ---------- отчёт ---------- */
+const TABS=[['sum','Резюме'],['find','Замечания'],['clar','Уточнение'],['check','Чек-лист BCC'],['re','Пересчёт и сценарии'],['qc','Контроль качества']];
+function drawReport(){const r=S.run;
+ $('#rep').innerHTML=`<nav class="tabs" id="tabs">${TABS.map(([k,t])=>`<button data-t="${k}" aria-selected="${S.tab===k}">${t}${k==='clar'&&pending().length&&S.ver===r.versions.length-1&&r.status==='done'?` <span class="tag major">${pending().length}</span>`:''}</button>`).join('')}
+ <span class="sp"></span><a class="btn ghost" style="align-self:center;text-decoration:none;padding:8px 14px;min-height:0" target="_blank" href="/api/runs/${esc(r.id)}/file/r${S.ver}.html">Полный отчёт ↗</a></nav><div class="panel" id="pn"></div>`;
+ $('#tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;S.tab=b.dataset.t;for(const x of $('#tabs').querySelectorAll('[data-t]'))x.setAttribute('aria-selected',x===b);drawTab()};drawTab()}
+function drawTab(){({sum:drawSum,find:drawFind,clar:drawClar,check:drawCheck,re:drawRe,qc:drawQC})[S.tab]()}
+const resolvedSet=()=>new Set(S.data.resolved_finding_ids||[]);
+const pending=()=>(S.data.questions||[]).filter(q=>!q.answer);
+const verdictNow=()=>S.data.verdict_after_clarification||S.data.verdict.ready_for_development;
+
+function drawSum(){const D=S.data,F=D.findings,c=k=>F.filter(f=>f.severity===k).length,mx=Math.max(1,c('critical'),c('major'),c('minor'));
+ const row=(k,col)=>`<div><span>${SEV[k]}</span><i style="width:${Math.max(3,c(k)/mx*100)}%;background:var(--${col})"></i><em>${c(k)}</em></div>`;
+ const RS=resolvedSet(),open=k=>F.filter(f=>f.severity===k&&!RS.has(f.fid)).length;const [cl,t]=vtxt(verdictNow()),res=RS.size,pend=pending().length,latest=S.ver===S.run.versions.length-1;
+ $('#pn').innerHTML=`<div class="hero"><div class="card"><span class="note">${S.ver?'После раунда уточнения '+S.ver:'Резюме для руководителя'}</span>
+ <div class="big" style="color:var(--${cl==='v-no'?'red':cl==='v-cond'?'amb':'grn'})">${esc(t)}</div>${S.ver?`<p>Ответы автора ТЗ закрыли ${res} из ${F.length} замечаний. Открыто: критичных ${open('critical')}, существенных ${open('major')}, незначительных ${open('minor')}.</p><details><summary>Резюме первоначальной проверки</summary><p class="note">${esc(D.verdict.summary)}</p></details>`:`<p>${esc(D.verdict.summary)}</p>`}
+ ${S.ver?`<div class="meter"><b style="width:${res/F.length*100}%"></b></div>`:''}
+ ${latest&&pend&&S.run.status==='done'?`<p style="margin-top:14px"><button class="btn" data-go="clar">Ответить на вопросы агента (${pend})</button></p>`:''}</div>
+ <div class="card"><h3>${F.length} подтверждённых замечаний</h3><div class="sev">${row('critical','red')}${row('major','amb')}${row('minor','soft')}</div>
+ <p class="note" style="margin-top:14px">Вердикт считает код: открыто критичное → «нельзя»; только существенные → «условно»; ничего не открыто → «можно».</p>
+ <p class="note">Требований: ${D.requirements.length} · отклонено критиком: ${D.rejected_findings.length} · модель ${esc(D.passport.model)} · ${Math.round(D.passport.duration_sec||0)} с</p></div></div>
+ <div class="card" style="margin-top:20px"><h3>Что исправить в первую очередь</h3><ol class="fix">${D.verdict.top_fixes.map(x=>`<li>${esc(x.replace(/\s*\((fid|requirement_id)[^)]*\)\.?/g,''))}</li>`).join('')}</ol></div>`;
+ $('#pn').onclick=e=>{const g=e.target.closest('[data-go]');if(g){S.tab=g.dataset.go;drawReport()}}}
+
+function drawFind(){if(S.tab!=='find')return;const D=S.data;
+ $('#pn').innerHTML=`<div class="grid2"><div><div class="chips" id="fch">${[['all','Все'],['critical','Критично'],['major','Существенно'],['minor','Незначительно'],['open','Открытые']].map(([k,t])=>`<button class="chip" data-f="${k}" aria-pressed="${S.filt===k}">${t}</button>`).join('')}</div>
+ <div class="list" id="fl"></div><div class="card" id="fd" style="margin-top:14px"></div></div>
+ <div><div class="hb" style="padding:0;min-height:0;margin-bottom:8px"><h3>Документ</h3><span class="sp"></span><span class="note" id="dl"></span></div><div class="doc" id="doc"></div></div></div>`;
+ $('#fch').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;S.filt=b.dataset.f;for(const x of $('#fch').children)x.setAttribute('aria-pressed',x===b);listF()};
+ $('#fl').onclick=e=>{const b=e.target.closest('.it');if(b){S.sel=b.dataset.id;listF();detF()}};listF();detF()}
+function listF(){const R=resolvedSet(),k=S.filt,F=S.data.findings.filter(f=>k==='all'||f.severity===k||(k==='open'&&!R.has(f.fid)));
+ $('#fl').innerHTML=F.map(f=>`<button class="it${R.has(f.fid)?' ok':''}" data-id="${esc(f.fid)}" aria-current="${f.fid===S.sel}"><span class="tag ${esc(f.severity)}">${SEV[f.severity]||esc(f.severity)}</span><span><b>${esc(f.fid)}</b> ${esc(f.title)}${R.has(f.fid)?' <span class="okm">· закрыто</span>':''}</span></button>`).join('')||'<p class="note">Нет замечаний в этом фильтре.</p>'}
+function detF(){const f=S.data.findings.find(x=>x.fid===S.sel);if(!f){$('#fd').innerHTML='<p class="note">Замечаний нет.</p>';return}
+ const ans=(S.data.clarification_log||[]).find(l=>(l.resolved_finding_ids||[]).includes(f.fid));
+ $('#fd').innerHTML=`<div class="qh"><span class="tag ${esc(f.severity)}">${SEV[f.severity]||''}</span><span>${esc(f.fid)} · ${esc(f.rule||f.criterion)}</span></div><h3>${esc(f.title)}</h3>
+ <div class="det"><dl><dt>Доказательство</dt><dd>${(f.quotes||[]).map(q=>`<blockquote>«${esc(q)}»</blockquote>`).join('')}${f.verified?`<span class="okm">✓ Цитаты найдены кодом: строки ${f.lines.join(', ')}</span>`:''}</dd>
+ <dt>Проблема</dt><dd>${esc(f.description)}</dd>${f.impact?`<dt>Риск для банка</dt><dd>${esc(f.impact)}</dd>`:''}<dt>Рекомендация</dt><dd>${esc(f.recommendation)}</dd>
+ ${f.suggested_rewrite?`<dt>Новая формулировка</dt><dd><i>${esc(f.suggested_rewrite)}</i></dd>`:''}${f.critic_note?`<dt>Критик</dt><dd>${esc(f.critic_note)}</dd>`:''}
+ ${ans&&resolvedSet().has(f.fid)?`<dt>Закрыто</dt><dd class="okm">ответом на ${esc(ans.qid)}: ${esc(ans.proposed_text)}</dd>`:''}</dl></div>`;
+ const d=$('#doc');if(!S.doc){d.innerHTML='<p class="note" style="padding:12px">Загружаю документ…</p>';return}
+ if(S.doc.error){d.innerHTML=`<p class="note" style="padding:12px">${esc(S.doc.error)}</p>`;return}
+ const L=new Set(f.lines||[]);d.innerHTML=S.doc.lines.map((t,i)=>`<div class="dl${L.has(i+1)?' hl':''}"><span>${i+1}</span><code>${esc(t)||' '}</code></div>`).join('');
+ $('#dl').textContent=f.lines?.length?'строки '+f.lines.join(', '):'';const t=d.children[(f.lines||[1])[0]-1];if(t)d.scrollTop=t.offsetTop-90}
+
+function drawClar(){const D=S.data,log=D.clarification_log||[],P=pending(),latest=S.ver===S.run.versions.length-1,can=latest&&S.run.status==='done';
+ const rounds=[...new Set((D.questions||[]).map(q=>q.round||1))].sort();
+ let h=`<h2>Уточнение с автором ТЗ</h2><p>Агент задаёт вопросы по замечаниям, ответы закрывают замечания и превращаются в готовый текст требований. По открытым замечаниям агент задаёт вопросы следующего раунда.</p>`;
+ for(const rd of rounds){const Q=D.questions.filter(q=>(q.round||1)===rd),done=Q.filter(q=>q.answer);
+  if(done.length){const closed=new Set(log.filter(l=>(l.round||1)===rd).flatMap(l=>l.resolved_finding_ids||[]));
+   h+=`<h3 style="margin-top:26px">Раунд ${rd}: ${done.length} ответов · закрыто замечаний: ${closed.size}</h3>`+done.map(q=>{const l=log.find(x=>x.qid===q.qid)||{};
+   return`<div class="q"><div class="qh"><b>${esc(q.qid)}</b><span>кому: ${esc(q.addressee)}</span><span>замечания: ${esc((q.finding_ids||[]).join(', '))}</span></div><h3>${esc(q.question)}</h3><div class="ans"><span class="note">Ответ автора:</span> ${esc(q.answer)}</div>
+   ${(l.resolved_finding_ids||[]).length?`<div class="eff"><b>✓ Закрыто: ${esc(l.resolved_finding_ids.join(', '))}</b> — ${esc(l.effect)}<br><span class="note">Новый текст требования:</span> ${esc(l.proposed_text)}</div>`:l.effect?`<div class="ans">${esc(l.effect)}</div>`:''}</div>`}).join('')}}
+ if(P.length){const rd=Math.max(...P.map(q=>q.round||1));
+  h+=`<h3 style="margin-top:26px">${can?'Ответьте на вопросы':'Вопросы без ответа'} — раунд ${rd} (${P.length})</h3>${can?'<p class="note">Выберите вариант или напишите своими словами. Можно ответить не на все: агент пересмотрит выводы по тем, что есть.</p>':'<p class="note">Ответы на них — в следующей версии отчёта (вверху).</p>'}`+
+  P.map(q=>`<div class="q"><div class="qh"><b>${esc(q.qid)}</b><span class="tag ${q.priority==='high'?'critical':q.priority==='medium'?'major':'minor'}">${({high:'Высокий',medium:'Средний',low:'Низкий'})[q.priority]||''} приоритет</span><span>кому: ${esc(q.addressee)}</span><span>замечания: ${esc((q.finding_ids||[]).join(', '))}</span></div><h3>${esc(q.question)}</h3><p class="note">${esc(q.why)}</p>
+   ${can?(q.options||[]).map(o=>`<label class="opt"><input type="radio" name="${esc(q.qid)}" value="${esc(o)}"><span>${esc(o)}</span></label>`).join('')+`<textarea data-q="${esc(q.qid)}" placeholder="Ответ своими словами (необязательно, если выбран вариант)"></textarea>`:(q.options||[]).map(o=>`<div class="note">${esc(o)}</div>`).join('')}</div>`).join('')+
+  (can?`<p style="margin-top:16px"><button class="btn" id="send">Отправить ответы</button> <span class="note" id="smsg"></span></p>`:'')}
+ else if(!rounds.length)h+='<p class="note">Агент не задал вопросов.</p>';
+ else h+=`<div class="eff" style="margin-top:24px"><b>Все вопросы отвечены.</b> Закрыто ${resolvedSet().size} из ${D.findings.length} замечаний.</div>`;
+ $('#pn').innerHTML=h;
+ $('#pn').onchange=e=>{if(e.target.type==='radio'){const t=$(`textarea[data-q="${CSS.escape(e.target.name)}"]`);if(t&&!t.dataset.typed)t.value=e.target.value}};
+ $('#pn').oninput=e=>{if(e.target.tagName==='TEXTAREA')e.target.dataset.typed=e.target.value?'1':''};
+ const b=$('#send');if(b)b.onclick=async()=>{const a={};for(const t of document.querySelectorAll('textarea[data-q]'))if(t.value.trim())a[t.dataset.q]=t.value.trim();
+  if(!Object.keys(a).length){$('#smsg').textContent='Впишите хотя бы один ответ.';return}
+  b.disabled=true;$('#smsg').textContent='Отправляю…';try{const res=await api(`/api/runs/${S.run.id}/answers`,{method:'POST',body:JSON.stringify({answers:a})});S.tab='sum';window.scrollTo({top:0});if(res.id!==S.run.id)location.hash='run-'+res.id;else openRun(S.run.id)}catch(x){b.disabled=false;$('#smsg').textContent=x.message}}}
+
+function drawCheck(){const cls={'Да':'s-yes','Частично':'s-part','Нет':'s-no'};
+ $('#pn').innerHTML=`<h2>Чек-лист ревью требований BCC</h2><p>Агент заполняет чек-лист, по которому ТЗ проверяют в банке, со ссылками на замечания.</p>
+ <table class="stack"><thead><tr><th>Пункт</th><th>Статус</th><th>Обоснование</th><th>Замечания</th></tr></thead><tbody>${(S.data.checklist||[]).map(c=>`<tr><td>${esc(c.item)}</td><td class="${cls[c.status]||''}">${esc(c.status)}</td><td>${esc(c.justification)}</td><td>${esc((c.finding_ids||[]).join(', '))}</td></tr>`).join('')}</tbody></table>`;labelCells()}
+function drawRe(){const st={ok:['s-yes','Сходится'],gap:['s-part','Пробел'],conflict:['s-no','Конфликт']},A=S.data.acceptance_checks||[],Sc=S.data.scenarios||[];
+ $('#pn').innerHTML=`<h2>Пересчёт критериев приёмки</h2><p>Как аудитор пересчитывает цифры, агент применяет правила ТЗ к каждому критерию приёмки и сравнивает результат с ожидаемым.</p>
+ ${A.map(a=>`<div class="q"><div class="qh"><b>${esc(a.criterion_rid)}</b><span class="${a.verdict==='match'?'s-yes':'s-no'}">${a.verdict==='match'?'✓ совпадает':'✗ расхождение'}</span></div>
+ ${(a.steps||[]).map(s=>`<blockquote>${esc(s.rid)}: «${esc(s.rule_quote)}»</blockquote><p class="note">${esc(s.application)}</p>`).join('')}
+ <div class="cmp"><div class="${a.verdict==='match'?'v-yes':'v-no'}"><span class="note">По правилам ТЗ выходит</span><br><b>${esc(a.derived_result)}</b></div><div style="background:var(--bg)"><span class="note">В критерии написано</span><br><b>${esc(a.stated_result)}</b></div></div>
+ ${a.verdict!=='match'?`<p>${esc(a.explanation)}</p>`:''}</div>`).join('')||'<p class="note">Критериев приёмки в документе нет.</p>'}
+ <h2 style="margin-top:30px">Пограничные сценарии</h2><table class="stack" style="margin-top:12px"><thead><tr><th>Сценарий</th><th>Итог</th><th>Статус</th></tr></thead><tbody>${Sc.map(s=>`<tr><td>${esc(s.scenario)}</td><td>${esc(s.outcome)}</td><td class="${(st[s.status]||[''])[0]}">${esc((st[s.status]||['',s.status])[1])}</td></tr>`).join('')}</tbody></table>`;labelCells()}
+function drawQC(){const D=S.data,F=D.findings,R=D.rejected_findings||[];
+ $('#pn').innerHTML=`<h2>Почему замечаниям можно верить</h2><div class="kpis"><div class="kpi"><b>${F.length+R.length}</b><span>кандидатов от модели</span></div><div class="kpi"><b>${R.length}</b><span>отклонено: дубли, без цитаты, слабые</span></div><div class="kpi"><b>${F.filter(f=>f.verified).length}/${F.length}</b><span>цитат найдено в документе кодом</span></div><div class="kpi"><b>${(D.rule_signals||[]).length}</b><span>сигналов правил без ИИ</span></div></div>
+ <div class="grid2"><div class="card"><h3>Три уровня контроля</h3><p><b>Цитата проверяется кодом.</b> Замечание без дословной цитаты из документа не проходит: выдумать ошибку модель не может.</p><p><b>Независимый критик</b> голосует дважды. Отклонённое не удаляется, а остаётся в приложении для проверки человеком.</p><p><b>Вердикт считает код</b> по шкале существенности, а не модель.</p>${(D.passport.warnings||[]).length?`<details><summary>Предупреждения прогона (${D.passport.warnings.length})</summary><ul>${D.passport.warnings.map(w=>`<li class="note">${esc(w)}</li>`).join('')}</ul></details>`:''}</div>
+ <div class="card"><h3>Отклонённые кандидаты</h3><div class="list" style="max-height:420px">${R.map(r=>`<div class="it"><span class="tag ${esc(r.severity)}">${esc(r.fid)}</span><span><b>${esc(r.title)}</b><br><span class="note">${esc(r.critic_note||r.verification_note)}</span></span></div>`).join('')||'<p class="note">Нет.</p>'}</div></div></div>`}
+function labelCells(){for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i++;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}
+
+route();
+}
+</script>
+</body>
+</html>

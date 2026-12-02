@@ -63,3 +63,51 @@ def test_full_pipeline_replay(tmp_path):
                     "Проверка всего набора", "Уточняющие вопросы", "Сводка", "Итог"):
         assert section in text
     assert (tmp_path / "report.html").exists() and (tmp_path / "report.json").exists()
+
+
+def test_web_upload_and_clarify_replay(tmp_path, monkeypatch):
+    """Сайт: загрузка → проверка → раунд уточнения; битый файл → понятная ошибка."""
+    import json
+    import threading
+    import time
+    import urllib.request
+    from http.server import ThreadingHTTPServer
+
+    from tz_auditor import web
+
+    monkeypatch.setenv("LLM_PROVIDER", "replay")
+    monkeypatch.setenv("REPLAY_DIR", str(FIX / "replay"))
+    monkeypatch.setattr(web, "RUNS", tmp_path / "runs")
+    web.STORE = web.Store()
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), web.Handler)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{srv.server_address[1]}"
+
+    def call(path, data=None, headers=None):
+        req = urllib.request.Request(base + path, data=data, headers=headers or {}, method="POST" if data else "GET")
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return json.loads(r.read().decode("utf-8"))
+
+    def wait(rid):
+        for _ in range(300):
+            r = call(f"/api/runs/{rid}")
+            if r["status"] in ("done", "error"):
+                return r
+            time.sleep(0.1)
+        raise AssertionError("проверка не завершилась")
+
+    try:
+        run = call("/api/upload", DOC.read_bytes(), {"X-Filename": DOC.name})
+        r = wait(run["id"])
+        assert r["status"] == "done" and len(r["versions"]) == 1, r
+        q = call(f"/api/runs/{run['id']}/v/0")["questions"][0]["qid"]
+        call(f"/api/runs/{run['id']}/answers", json.dumps({"answers": {q: "б"}}).encode("utf-8"))
+        time.sleep(0.2)
+        r = wait(run["id"])
+        assert len(r["versions"]) == 2 and r["versions"][1]["resolved"] >= 1, r
+
+        bad = call("/api/upload", (FIX / "fake.docx").read_bytes(), {"X-Filename": "fake.docx"})
+        r = wait(bad["id"])
+        assert r["status"] == "error" and "DOCX" in r["error"]
+    finally:
+        srv.shutdown()

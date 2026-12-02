@@ -22,3 +22,6 @@ env/
 Thumbs.db
 .vscode/
 .idea/
+
+# Проверки, запущенные через сайт (python -m tz_auditor.web)
+runs/

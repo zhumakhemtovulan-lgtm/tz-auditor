@@ -1,0 +1,1403 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><title>Отчёт: Копилка: округление покупок</title><style>
+body{font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;max-width:1100px;margin:32px auto;padding:0 24px;
+color:#1d1d1f;line-height:1.55;font-size:15px}
+h1{font-size:26px;border-bottom:3px solid #0a7d55;padding-bottom:8px}h2{font-size:21px;margin-top:36px;
+border-bottom:1px solid #ddd;padding-bottom:4px;color:#0a5c40}h3{font-size:17px;margin-top:24px}h4{font-size:15px;
+margin:18px 0 6px;padding:6px 10px;background:#f3f6f5;border-left:4px solid #0a7d55}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13px}th,td{border:1px solid #d5d9d8;padding:5px 7px;
+vertical-align:top}th{background:#eef3f1}blockquote{margin:6px 0 6px 0;padding:4px 12px;border-left:3px solid #c2cbc8;
+color:#333;background:#fafbfa}code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+@media print{body{margin:0;max-width:none;font-size:12px}h2{page-break-after:avoid}h4{page-break-after:avoid}}
+</style></head><body><h1>Отчёт о проверке требований: Копилка: округление покупок</h1>
+<blockquote>
+<p>Отчёт сформирован автоматически агентом <strong>ТЗ-Аудитор</strong> по результатам прогона. Каждое замечание подтверждено дословной цитатой из документа (проверено кодом) и просмотрено независимым шагом-критиком.</p>
+</blockquote>
+<h2>1. Паспорт прогона</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Поле</th>
+<th style="text-align: left;">Значение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Документ</td>
+<td style="text-align: left;">Копилка: округление покупок</td>
+</tr>
+<tr>
+<td style="text-align: left;">Файл</td>
+<td style="text-align: left;"><code>kopilka.docx</code> (DOCX)</td>
+</tr>
+<tr>
+<td style="text-align: left;">Контрольная сумма SHA-256</td>
+<td style="text-align: left;"><code>0a2b07e4e07e4db1…</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Дата и время прогона</td>
+<td style="text-align: left;">2026-12-02 17:21:59 Qyzylorda Standard Time</td>
+</tr>
+<tr>
+<td style="text-align: left;">Длительность прогона</td>
+<td style="text-align: left;">838 с (14.0 мин)</td>
+</tr>
+<tr>
+<td style="text-align: left;">Модель</td>
+<td style="text-align: left;">gemini-3.6-flash → gemini-3.5-flash → gemini-3.5-flash-lite → gemini-3.1-flash-lite (переключение на резервную модель) (провайдер: gemini)</td>
+</tr>
+<tr>
+<td style="text-align: left;">Версия агента</td>
+<td style="text-align: left;">1.2.0 (коммит 87f8dd8)</td>
+</tr>
+<tr>
+<td style="text-align: left;">Обращений к модели</td>
+<td style="text-align: left;">32 (из кэша: 0)</td>
+</tr>
+<tr>
+<td style="text-align: left;">Токены (вход / выход)</td>
+<td style="text-align: left;">97 316 / 20 663</td>
+</tr>
+<tr>
+<td style="text-align: left;">Методика</td>
+<td style="text-align: left;">ISO/IEC/IEEE 29148:2018 (5.2.5, 5.2.6), IEEE Std 830-1998 (4.3), предметные правила <code>methodology/</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Предупреждения при чтении файла:</strong></p>
+<ul>
+<li>Шаг «попарная проверка» не выполнен: pair-check: не удалось получить ответ после 5 попыток: в ответе нет поля «pairs» нужного типа.</li>
+</ul>
+<p><strong>Коротко.</strong> Требований: <strong>22</strong>. Подтверждённых замечаний: <strong>15</strong> (критичных 7, существенных 6, незначительных 2). Начинать разработку: <strong>нет</strong>, тестирование: <strong>нет</strong>. Уточняющих вопросов к автору: <strong>5</strong>.</p>
+<h2>Резюме для руководителя</h2>
+<p><strong>Начинать разработку:</strong> <strong>нельзя</strong>. <strong>Начинать тестирование:</strong> <strong>нельзя</strong>.</p>
+<p>Документ содержит критические противоречия в бизнес-логике (списание средств, расчеты округления) и отсутствие описания обработки исключительных ситуаций. Начинать разработку нельзя до устранения логических конфликтов и уточнения TBD-пунктов.</p>
+<p><strong>Главные дефекты:</strong></p>
+<ul>
+<li><strong>F-01</strong> (критичный, строки 28, 49): Критерий приёмки (КП-2) противоречит требованиям</li>
+<li><strong>F-02</strong> (критичный, строки 29, 30): Противоречие между мгновенным и отложенным списанием</li>
+<li><strong>F-03</strong> (критичный, строка 29): Не описано: FIN-STATUS — Покупка совершена (авторизация), но еще не проведена (posting). Будет ли списано</li>
+<li><strong>F-04</strong> (критичный, строки 31, 101): Противоречие верхнего порога лимита между требованиями и API</li>
+<li><strong>F-05</strong> (критичный, строки 31, 50): Критерий приёмки (КП-3) противоречит требованиям</li>
+</ul>
+<p><strong>Что нужно решить автору ТЗ:</strong></p>
+<ul>
+<li><strong>Q-01.</strong> Какое событие является триггером для расчета отчисления: авторизация (блокировка средств) или проводка (клиринг)?</li>
+<li><strong>Q-02.</strong> Как система должна обрабатывать возврат покупки (refund), если отчисление уже было совершено?</li>
+<li><strong>Q-03.</strong> Какое поведение системы при недостаточности средств на карте для списания отчисления (Ф-6)?</li>
+<li><strong>Q-04.</strong> Каков верхний порог лимита отчислений в месяц?</li>
+</ul>
+<p>Проверка заняла 14.0 мин; найдено 15 дефектов в 22 требованиях, каждый подтверждён цитатой с номером строки. Полный разбор — ниже.</p>
+<h2>2. Как агент нарезал требования</h2>
+<p>Идентификатор R-xx присвоен агентом. Если в документе номера не было, во второй колонке указано место в скобках, а цитата сохранена.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">ID в отчёте</th>
+<th style="text-align: left;">ID в документе</th>
+<th style="text-align: left;">Тип</th>
+<th style="text-align: left;">Где</th>
+<th style="text-align: left;">Краткая формулировка</th>
+<th style="text-align: left;">Цитата</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">R-01</td>
+<td style="text-align: left;">(Цель)</td>
+<td style="text-align: left;">цель</td>
+<td style="text-align: left;">строка 18</td>
+<td style="text-align: left;">Помочь клиенту незаметно копить, переводя разницу от округления покупок на накопительный счёт.</td>
+<td style="text-align: left;">«Помочь клиенту копить незаметно: после каждой покупки разница до округлённой суммы переводится на накопительный счёт «Копилка». Ожидаемый эффект — рост числа…»</td>
+</tr>
+<tr>
+<td style="text-align: left;">R-02</td>
+<td style="text-align: left;">(Дизайн UI)</td>
+<td style="text-align: left;">UI</td>
+<td style="text-align: left;">строка 22</td>
+<td style="text-align: left;">Интерфейс Копилки должен содержать переключатель, выбор шага, поле лимита, сумму и кнопку Сохранить.</td>
+<td style="text-align: left;">«На экране видны переключатель «Округлять покупки», выбор шага округления (100, 500 или 1 000 ₸), поле «Лимит в месяц, ₸», сумма отчислений за месяц и кнопка …»</td>
+</tr>
+<tr>
+<td style="text-align: left;">R-03</td>
+<td style="text-align: left;">Ф-1</td>
+<td style="text-align: left;">функциональное</td>
+<td style="text-align: left;">строка 27</td>
+<td style="text-align: left;">Клиент с картой KZT и счётом включает округление, выбирает шаг 100, 500 или 1000 ₸ (по умолчанию 100, выключено).</td>
+<td style="text-align: left;">«Ф-1. Клиент с активной картой KZT и открытым накопительным счётом включает округление и выбирает шаг: 100, 500 или 1 000 ₸. По умолчанию шаг 100 ₸, округлени…»</td>
+</tr>
+<tr>
+<td style="text-align: left;">R-04</td>
+<td style="text-align: left;">Ф-2</td>
+<td style="text-align: left;">функциональное</td>
+<td style="text-align: left;">строка 28</td>
+<td style="text-align: left;">Отчисление равно разнице между суммой покупки и округленной вверх до шага суммой; при кратности отчисление не делается.</td>
+<td style="text-align: left;">«Ф-2. Для каждой проведённой покупки отчисление равно разнице между суммой покупки, округлённой вверх до выбранного шага, и суммой покупки. Если сумма покупки…»</td>
+</tr>
+<tr>
+<td style="text-align: left;">R-05</td>
+<td style="text-align: left;">Ф-3</td>
+<td style="text-align: left;">функциональное</td>
+<td style="text-align: left;">строка 29</td>
+<td style="text-align: left;">Отчисление списывается с карты и зачисляется на накопительный счёт сразу после проведения каждой покупки.</td>
+<td style="text-align: left;">«Ф-3. Отчисление списывается с карты и зачисляется на накопительный счёт сразу после проведения каждой покупки.»</td>
+</tr>
+<tr>
+<td style="text-align: left;">R-06</td>
+<td style="text-align: left;">Ф-4</td>
+<td style="text-align: left;">функциональное</td>
+<td style="text-align: left;">строка 30</td>
+<td style="text-align: left;">Отчисления за день суммируются и списываются с карты одной операцией в 23:00.</td>
+<td style="text-align: left;">«Ф-4. Отчисления за день суммируются и списываются с карты одной операцией в 23:00.»</td>
+</tr>
+<tr>
+<td style="text-align: left;">R-07</td>
+<td style="text-align: left;">Ф-5</td>
+<td style="text-align: left;">функциональное</td>
+<td style="text-align: left;">строка 31</td>
+<td style="text-align: left;">Сумма за месяц ограничена лимитом от 1000 до 50000 ₸, после чего отчисления прекращаются до конца месяца.</td>
+<td style="text-align: left;">«Ф-5. Сумма отчислений за календарный месяц не превышает лимита, который клиент задаёт от 1 000 до 50 000 ₸. После достижения лимита отчисления прекращаются д…»</td>
+</tr>
+<tr>
+<td style="text-align: left;">R-08</td>
+<td style="text-align: left;">Ф-6</td>
+<td style="text-align: left;">функциональное</td>
+<td style="text-align: left;">строка 32</td>
+<td style="text-align: left;">Поведение при недостатке средств на карте для отчисления не определено (TBD).</td>
+<td style="text-align: left;">«Ф-6. Если на карте недостаточно средств для отчисления — TBD.»</td>
+</tr>
+<tr>
+<td style="text-align: left;">R-09</td>
+<td style="text-align: left;">Ф-7</td>
+<td style="text-align: left;">функциональное</td>
+<td style="text-align: left;">строка 33</td>
+<td style="text-align: left;">Отчисления по покупкам в иностранной валюте рассчитываются от суммы покупки.</td>
+<td style="text-align: left;">«Ф-7. Отчисления по покупкам в иностранной валюте рассчитываются от суммы покупки.»</td>
+</tr>
+<tr>
+<td style="text-align: left;">R-10</td>
+<td style="text-align: left;">(НФТ)</td>
+<td style="text-align: left;">нефункциональное</td>
+<td style="text-align: left;">строка 37</td>
+<td style="text-align: left;">Система должна работать быстро и стабильно при любой нагрузке.</td>
+<td style="text-align: left;">«Система должна работать быстро и стабильно при любой нагрузке.»</td>
+</tr>
+<tr>
+<td style="text-align: left;">R-11</td>
+<td style="text-align: left;">(Данные)</td>
+<td style="text-align: left;">данные</td>
+<td style="text-align: left;">строка 39</td>
+<td style="text-align: left;">Хранение реквизитов настроек копилки, сумм покупок в тиынах, отчислений и лимитов в тенге.</td>
+<td style="text-align: left;">«Хранить идентификатор карты, идентификатор накопительного счёта, сумму покупки в тиынах, сумму отчисления в тенге, шаг округления, месячный лимит и сумму отч…»</td>
+</tr>
+<tr>
+<td style="text-align: left;">R-12</td>
+<td style="text-align: left;">(Интеграция)</td>
+<td style="text-align: left;">интеграция</td>
+<td style="text-align: left;">строка 41</td>
+<td style="text-align: left;">Приложение взаимодействует через REST API, обеспечивая корректную обработку повторной доставки событий.</td>
+<td style="text-align: left;">«Приложение читает и сохраняет настройки через дочерний документ «Копилка — REST API». Повторная доставка события процессинга обрабатывается корректно.»</td>
+</tr>
+<tr>
+<td style="text-align: left;">R-13</td>
+<td style="text-align: left;">(КП-1)</td>
+<td style="text-align: left;">критерий приёмки</td>
+<td style="text-align: left;">строка 48</td>
+<td style="text-align: left;">При шаге 100 и лимите 10000 покупка на 1230 дает отчисление 70.</td>
+<td style="text-align: left;">«| Шаг 100 ₸, лимит 10 000 ₸ | Провести покупку на 1 230 ₸ | В копилку зачислено 70 ₸ |»</td>
+</tr>
+<tr>
+<td style="text-align: left;">R-14</td>
+<td style="text-align: left;">(КП-2)</td>
+<td style="text-align: left;">критерий приёмки</td>
+<td style="text-align: left;">строка 49</td>
+<td style="text-align: left;">При шаге 1000 и лимите 10000 покупка на 1230 дает отчисление 230.</td>
+<td style="text-align: left;">«| Шаг 1 000 ₸, лимит 10 000 ₸ | Провести покупку на 1 230 ₸ | В копилку зачислено 230 ₸ |»</td>
+</tr>
+<tr>
+<td style="text-align: left;">R-15</td>
+<td style="text-align: left;">(КП-3)</td>
+<td style="text-align: left;">критерий приёмки</td>
+<td style="text-align: left;">строка 50</td>
+<td style="text-align: left;">При шаге 100, лимите 1000 и остатке 950 покупка на 1210 дает отчисление 90.</td>
+<td style="text-align: left;">«| Шаг 100 ₸, лимит 1 000 ₸, за месяц отчислено 950 ₸ | Провести покупку на 1 210 ₸ | В копилку зачислено 90 ₸ |»</td>
+</tr>
+<tr>
+<td style="text-align: left;">R-16</td>
+<td style="text-align: left;">(КП-4)</td>
+<td style="text-align: left;">критерий приёмки</td>
+<td style="text-align: left;">строка 51</td>
+<td style="text-align: left;">При шаге 500 и покупке на 2000 отчисление не делается.</td>
+<td style="text-align: left;">«| Шаг 500 ₸ | Провести покупку на 2 000 ₸ | Отчисление не делается |»</td>
+</tr>
+<tr>
+<td style="text-align: left;">R-17</td>
+<td style="text-align: left;">(API-общие)</td>
+<td style="text-align: left;">API</td>
+<td style="text-align: left;">строки 84, 85, 86, 87, 88, 89</td>
+<td style="text-align: left;">Метод POST /piggy/settings с авторизацией Bearer для сохранения настроек копилки.</td>
+<td style="text-align: left;">«| Description | Сохранение настроек копилки | | REST type | POST | | Authorization | Bearer, сессия владельца карты | | Controller | PiggyBankController | | …»</td>
+</tr>
+<tr>
+<td style="text-align: left;">R-18</td>
+<td style="text-align: left;">(API-логика)</td>
+<td style="text-align: left;">API</td>
+<td style="text-align: left;">строки 96, 97, 98</td>
+<td style="text-align: left;">Проверка сессии, принадлежности счетов, параметров и сохранение настройки с возвратом результата.</td>
+<td style="text-align: left;">«Проверить принадлежность карты и накопительного счёта клиенту. Проверить шаг, лимит и переключатель. Заменить настройку и вернуть результат сохранения.»</td>
+</tr>
+<tr>
+<td style="text-align: left;">R-19</td>
+<td style="text-align: left;">(API-правила)</td>
+<td style="text-align: left;">API</td>
+<td style="text-align: left;">строки 100, 101, 102</td>
+<td style="text-align: left;">Правила валидации шага, лимита и перезаписи настроек при повторном сохранении.</td>
+<td style="text-align: left;">«Шаг округления — 100, 500 или 1 000 ₸. Лимит — целое число тенге от 1 000 до 100 000, обе границы включены. Повторное сохранение заменяет действующую настройку.»</td>
+</tr>
+<tr>
+<td style="text-align: left;">R-20</td>
+<td style="text-align: left;">(API-req)</td>
+<td style="text-align: left;">API</td>
+<td style="text-align: left;">строки 105, 106, 107, 108, 109, 110 …</td>
+<td style="text-align: left;">Тело запроса содержит cardId, step, monthLimit, enabled.</td>
+<td style="text-align: left;">«Content-Type: application/json . | Parameter | Format | Mandatory | Logic | Description | DB field | | --- | --- | --- | --- | --- | --- | | cardId | string …»</td>
+</tr>
+<tr>
+<td style="text-align: left;">R-21</td>
+<td style="text-align: left;">(API-resp)</td>
+<td style="text-align: left;">API</td>
+<td style="text-align: left;">строки 115, 116, 117, 118, 119, 120</td>
+<td style="text-align: left;">Ответ метода содержит result, step, monthLimit, message.</td>
+<td style="text-align: left;">«| Parameter | Format | Logic | Description | DB field | | --- | --- | --- | --- | --- | | result | string | OK / ERROR | Исход сохранения | — | | step | stri…»</td>
+</tr>
+<tr>
+<td style="text-align: left;">R-22</td>
+<td style="text-align: left;">(API-статусы)</td>
+<td style="text-align: left;">API</td>
+<td style="text-align: left;">строки 124, 125, 126</td>
+<td style="text-align: left;">Коды ответов API: 200, 400, 401, 404, 500.</td>
+<td style="text-align: left;">«200. Ответ в случае успешного выполнения метода. Если лимит вне диапазона, метод также возвращает 200 и result ERROR. 400. Ответ в случае, если параметры зап…»</td>
+</tr>
+</tbody>
+</table>
+<h2>3. Проверка каждого требования</h2>
+<p>Матрица оценки по свойствам отдельного требования (ISO/IEC/IEEE 29148, 5.2.5). ✓ — без замечаний, ✗ — есть замечание, — — неприменимо.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">ID</th>
+<th style="text-align: center;">Необх.</th>
+<th style="text-align: center;">Умест.</th>
+<th style="text-align: center;">Однозн.</th>
+<th style="text-align: center;">Полн.</th>
+<th style="text-align: center;">Един.</th>
+<th style="text-align: center;">Выполн.</th>
+<th style="text-align: center;">Провер.</th>
+<th style="text-align: center;">Корр.</th>
+<th style="text-align: center;">Шабл.</th>
+<th style="text-align: left;">Итог</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">R-01</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: left;">в порядке</td>
+</tr>
+<tr>
+<td style="text-align: left;">R-02</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✗</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✗</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: left;">в порядке</td>
+</tr>
+<tr>
+<td style="text-align: left;">R-03</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: left;">исправить</td>
+</tr>
+<tr>
+<td style="text-align: left;">R-04</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: left;">блокер</td>
+</tr>
+<tr>
+<td style="text-align: left;">R-05</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✗</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✗</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: left;">блокер</td>
+</tr>
+<tr>
+<td style="text-align: left;">R-06</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✗</td>
+<td style="text-align: center;">✗</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✗</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✗</td>
+<td style="text-align: left;">блокер</td>
+</tr>
+<tr>
+<td style="text-align: left;">R-07</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✗</td>
+<td style="text-align: center;">✗</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✗</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: left;">блокер</td>
+</tr>
+<tr>
+<td style="text-align: left;">R-08</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✗</td>
+<td style="text-align: center;">✗</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✗</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✗</td>
+<td style="text-align: left;">исправить</td>
+</tr>
+<tr>
+<td style="text-align: left;">R-09</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">✗</td>
+<td style="text-align: center;">✗</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: left;">блокер</td>
+</tr>
+<tr>
+<td style="text-align: left;">R-10</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">✗</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">✗</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: left;">исправить</td>
+</tr>
+<tr>
+<td style="text-align: left;">R-11</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: left;">в порядке</td>
+</tr>
+<tr>
+<td style="text-align: left;">R-12</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: left;">в порядке</td>
+</tr>
+<tr>
+<td style="text-align: left;">R-13</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: left;">в порядке</td>
+</tr>
+<tr>
+<td style="text-align: left;">R-14</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: left;">блокер</td>
+</tr>
+<tr>
+<td style="text-align: left;">R-15</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: left;">блокер</td>
+</tr>
+<tr>
+<td style="text-align: left;">R-16</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: left;">в порядке</td>
+</tr>
+<tr>
+<td style="text-align: left;">R-17</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">✗</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">✗</td>
+<td style="text-align: left;">исправить</td>
+</tr>
+<tr>
+<td style="text-align: left;">R-18</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: left;">в порядке</td>
+</tr>
+<tr>
+<td style="text-align: left;">R-19</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">✗</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: left;">блокер</td>
+</tr>
+<tr>
+<td style="text-align: left;">R-20</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: left;">в порядке</td>
+</tr>
+<tr>
+<td style="text-align: left;">R-21</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">✗</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: left;">в порядке</td>
+</tr>
+<tr>
+<td style="text-align: left;">R-22</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: center;">✗</td>
+<td style="text-align: center;">·</td>
+<td style="text-align: left;">исправить</td>
+</tr>
+</tbody>
+</table>
+<h3>Замечания по требованиям</h3>
+<h3>R-02 · (Дизайн UI): Интерфейс Копилки должен содержать переключатель, выбор шага, поле лимита, сумму и кнопку Сохранить.</h3>
+<blockquote>
+<p>«На экране видны переключатель «Округлять покупки», выбор шага округления (100, 500 или 1 000 ₸), поле «Лимит в месяц, ₸», сумма отчислений за месяц и кнопка «Сохранить».» — <em>строка 22</em></p>
+</blockquote>
+<p>Оценка по критериям: <strong>Однозначность</strong> — Используется субъективная формулировка 'удобным и интуитивно понятным'.; <strong>Проверяемость</strong> — Требование к UX неизмеримо.</p>
+<h3>R-05 · Ф-3: Отчисление списывается с карты и зачисляется на накопительный счёт сразу после проведения каждой покупки.</h3>
+<blockquote>
+<p>«Ф-3. Отчисление списывается с карты и зачисляется на накопительный счёт сразу после проведения каждой покупки.» — <em>строка 29</em></p>
+</blockquote>
+<p>Оценка по критериям: <strong>Полнота</strong> — Противоречит Ф-4 о списании в 23:00.; <strong>Корректность</strong> — Противоречие между мгновенным списанием и списанием в 23:00.</p>
+<h4>F-02 · Критичный · Противоречие между мгновенным и отложенным списанием</h4>
+<ul>
+<li><strong>Требования:</strong> R-05 (Ф-3), R-06 (Ф-4), Ф-3, Ф-4</li>
+<li><strong>Критерий:</strong> Полнота (<code>COMPLETE</code>) · правило FIN-STATE</li>
+<li><strong>Где:</strong> строки 29, 30</li>
+<li><strong>Цитаты из документа:</strong><blockquote>
+<p>«Ф-3. Отчисление списывается с карты и зачисляется на накопительный счёт сразу после проведения каждой покупки.» — <em>строка 29</em>
+«Ф-4. Отчисления за день суммируются и списываются с карты одной операцией в 23:00.» — <em>строка 30</em></p>
+</blockquote>
+</li>
+<li><strong>Проблема:</strong> В Ф-3 указано, что отчисление списывается сразу после проведения каждой покупки, а в Ф-4 указано, что отчисления суммируются и списываются одной операцией в 23:00.</li>
+<li><strong>Чем опасно:</strong> Разработчики и тестеры получат взаимоисключающие указания по таймингу списания средств, что приведёт к ошибке в бизнес-логике.</li>
+<li><strong>Как исправить:</strong> Устранить противоречие, выбрав единый момент списания средств.</li>
+<li><strong>Предлагаемая формулировка:</strong> <em>Ф-3. Отчисление фиксируется сразу после проведения каждой покупки.</em></li>
+<li><strong>Проверка замечания:</strong> цитаты найдены в документе; критик: подтверждено (Прямое противоречие: Ф-3 требует списания сразу, Ф-4 — в 23:00.)</li>
+</ul>
+<h3>R-06 · Ф-4: Отчисления за день суммируются и списываются с карты одной операцией в 23:00.</h3>
+<blockquote>
+<p>«Ф-4. Отчисления за день суммируются и списываются с карты одной операцией в 23:00.» — <em>строка 30</em></p>
+</blockquote>
+<p>Оценка по критериям: <strong>Однозначность</strong> — Использована заглушка TBD.; <strong>Полнота</strong> — Не описано поведение системы при нехватке средств.; <strong>Проверяемость</strong> — Невозможно протестировать незаполненное требование.; <strong>Соответствие шаблону</strong> — Наличие TBD нарушает правила набора.</p>
+<h3>R-07 · Ф-5: Сумма за месяц ограничена лимитом от 1000 до 50000 ₸, после чего отчисления прекращаются до конца месяца.</h3>
+<blockquote>
+<p>«Ф-5. Сумма отчислений за календарный месяц не превышает лимита, который клиент задаёт от 1 000 до 50 000 ₸. После достижения лимита отчисления прекращаются до конца месяца.» — <em>строка 31</em></p>
+</blockquote>
+<p>Оценка по критериям: <strong>Однозначность</strong> — Противоречит лимитам в API (до 100 000 ₸).; <strong>Полнота</strong> — Противоречие в верхнем пороге лимита между Ф-5 и API.; <strong>Корректность</strong> — Верхний предел лимита в Ф-5 (50 000 ₸) отличается от API (100 000 ₸).</p>
+<h3>R-08 · Ф-6: Поведение при недостатке средств на карте для отчисления не определено (TBD).</h3>
+<blockquote>
+<p>«Ф-6. Если на карте недостаточно средств для отчисления — TBD.» — <em>строка 32</em></p>
+</blockquote>
+<p>Оценка по критериям: <strong>Однозначность</strong> — Требование отсутствует (TBD).; <strong>Полнота</strong> — Требование не содержит описания.; <strong>Проверяемость</strong> — Нельзя проверить.; <strong>Соответствие шаблону</strong> — Заглушка TBD.</p>
+<h3>R-09 · Ф-7: Отчисления по покупкам в иностранной валюте рассчитываются от суммы покупки.</h3>
+<blockquote>
+<p>«Ф-7. Отчисления по покупкам в иностранной валюте рассчитываются от суммы покупки.» — <em>строка 33</em></p>
+</blockquote>
+<p>Оценка по критериям: <strong>Однозначность</strong> — Не определен курс конвертации и момент его фиксации.; <strong>Полнота</strong> — Отсутствует правило для операций в валюте, отличной от KZT.</p>
+<h4>F-07 · Критичный · Отсутствует логика конвертации валют</h4>
+<ul>
+<li><strong>Требования:</strong> R-09 (Ф-7)</li>
+<li><strong>Критерий:</strong> Полнота (<code>COMPLETE</code>) · правило FIN-CURRENCY</li>
+<li><strong>Где:</strong> строка 33</li>
+<li><strong>Цитаты из документа:</strong><blockquote>
+<p>«Ф-7. Отчисления по покупкам в иностранной валюте рассчитываются от суммы покупки.» — <em>строка 33</em></p>
+</blockquote>
+</li>
+<li><strong>Проблема:</strong> Не описано, по какому курсу и в какой момент времени происходит конвертация суммы покупки в иностранной валюте для расчета отчисления.</li>
+<li><strong>Чем опасно:</strong> Невозможно реализовать корректный расчет отчислений, риск финансовых потерь или споров с клиентами.</li>
+<li><strong>Как исправить:</strong> Добавить описание источника курса (например, курс банка на дату проведения) и момент конвертации.</li>
+<li><strong>Предлагаемая формулировка:</strong> <em>Отчисления по покупкам в иностранной валюте рассчитываются от суммы покупки, конвертированной в KZT по курсу банка на дату проведения операции.</em></li>
+<li><strong>Проверка замечания:</strong> цитаты найдены в документе; критик: подтверждено (Отсутствие правил конвертации делает невозможным расчет отчислений для валютных операций.)</li>
+</ul>
+<h3>R-10 · (НФТ): Система должна работать быстро и стабильно при любой нагрузке.</h3>
+<blockquote>
+<p>«Система должна работать быстро и стабильно при любой нагрузке.» — <em>строка 37</em></p>
+</blockquote>
+<p>Оценка по критериям: <strong>Проверяемость</strong> — Отсутствуют измеримые показатели (время отклика, перцентиль).; <strong>Однозначность</strong> — Термины 'быстро' и 'стабильно' субъективны.</p>
+<h4>F-10 · Существенный · Неизмеримые требования к производительности</h4>
+<ul>
+<li><strong>Требования:</strong> R-10 (НФТ)</li>
+<li><strong>Критерий:</strong> Проверяемость (<code>VERIFIABLE</code>) · правило NFR-MEASURABLE</li>
+<li><strong>Где:</strong> строка 37</li>
+<li><strong>Цитаты из документа:</strong><blockquote>
+<p>«Система должна работать быстро и стабильно при любой нагрузке.» — <em>строка 37</em></p>
+</blockquote>
+</li>
+<li><strong>Проблема:</strong> Использование качественных прилагательных 'быстро' и 'стабильно' без количественных метрик делает требование нетестируемым.</li>
+<li><strong>Чем опасно:</strong> Невозможно принять работу системы, так как критерии успеха не определены.</li>
+<li><strong>Как исправить:</strong> Указать конкретные показатели (например, время отклика в мс, допустимый процент ошибок).</li>
+<li><strong>Предлагаемая формулировка:</strong> <em>Система должна обеспечивать время отклика сервиса округлений не более [уточнить: время] мс в 95% случаев при нагрузке до [уточнить: количество] RPS.</em></li>
+<li><strong>Проверка замечания:</strong> цитаты найдены в документе; критик: подтверждено (Нефункциональные требования без метрик не подлежат тестированию.)</li>
+</ul>
+<h3>R-17 · (API-общие): Метод POST /piggy/settings с авторизацией Bearer для сохранения настроек копилки.</h3>
+<blockquote>
+<p>«| Description | Сохранение настроек копилки |
+| REST type | POST |
+| Authorization | Bearer, сессия владельца карты |
+| Controller | PiggyBankController |
+| URL type | Dev / Prod |
+| Request URL | Dev: /piggy/settings . Prod: — |» — <em>строки 84, 85, 86, 87, 88, 89</em></p>
+</blockquote>
+<p>Оценка по критериям: <strong>Полнота</strong> — Отсутствует URL для продуктовой среды.; <strong>Соответствие шаблону</strong> — Отсутствует Swagger.</p>
+<h4>F-12 · Существенный · Отсутствует URL для продуктовой среды</h4>
+<ul>
+<li><strong>Требования:</strong> R-17 (API-общие)</li>
+<li><strong>Критерий:</strong> Полнота (<code>COMPLETE</code>) · правило API-ENV</li>
+<li><strong>Где:</strong> строка 89</li>
+<li><strong>Цитаты из документа:</strong><blockquote>
+<p>«Prod: —» — <em>строка 89</em></p>
+</blockquote>
+</li>
+<li><strong>Проблема:</strong> В поле Request URL для продуктовой среды указан прочерк, что делает невозможным интеграцию.</li>
+<li><strong>Чем опасно:</strong> Невозможность реализации интеграции в продуктовой среде.</li>
+<li><strong>Как исправить:</strong> Указать корректный URL для продуктовой среды.</li>
+<li><strong>Предлагаемая формулировка:</strong> <em>Request URL | Dev: /piggy/settings . Prod: /api/v1/piggy/settings</em></li>
+<li><strong>Проверка замечания:</strong> цитаты найдены в документе; критик: подтверждено (Отсутствие URL продуктовой среды блокирует интеграцию.)</li>
+</ul>
+<h3>R-19 · (API-правила): Правила валидации шага, лимита и перезаписи настроек при повторном сохранении.</h3>
+<blockquote>
+<p>«Шаг округления — 100, 500 или 1 000 ₸. Лимит — целое число тенге от 1 000 до 100 000, обе границы включены. Повторное сохранение заменяет действующую настройку.» — <em>строки 100, 101, 102</em></p>
+</blockquote>
+<p>Оценка по критериям: <strong>Корректность</strong> — Противоречие с Ф-5: лимит 50 000 против 100 000.</p>
+<h3>R-21 · (API-resp): Ответ метода содержит result, step, monthLimit, message.</h3>
+<blockquote>
+<p>«| Parameter | Format | Logic | Description | DB field | | --- | --- | --- | --- | --- | | result | string | OK / ERROR | Исход сохранения | — | | step | string | При успехе | Шаг округления | round_step | | monthLimit | integer | При успехе | Лимит в месяц | month_limit_kzt | | message | string | При ошибке | Описание ошибки | — |» — <em>строки 115, 116, 117, 118, 119, 120</em></p>
+</blockquote>
+<p>Оценка по критериям: <strong>Полнота</strong> — Не описан формат поля 'step' при ошибке.</p>
+<h3>R-22 · (API-статусы): Коды ответов API: 200, 400, 401, 404, 500.</h3>
+<blockquote>
+<p>«200. Ответ в случае успешного выполнения метода. Если лимит вне диапазона, метод также возвращает 200 и result ERROR. 400. Ответ в случае, если параметры запроса заполнены неверно. 401. Ответ в случае, если запрос выполнен без необходимой авторизации.» — <em>строки 124, 125, 126</em></p>
+</blockquote>
+<p>Оценка по критериям: <strong>Корректность</strong> — Нарушение семантики API: ошибка возвращается с кодом 200.</p>
+<p>Без замечаний: R-01, R-11, R-12, R-13, R-16, R-18, R-20.</p>
+<h2>4. Проверка всего набора требований</h2>
+<p>Документ содержит критические противоречия в бизнес-логике (лимиты, округление) и API, а также значительные пробелы в описании жизненного цикла операций. Набор требований не готов к разработке из-за отсутствия целостности и наличия незаполненных разделов.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Свойство набора</th>
+<th style="text-align: center;">Оценка</th>
+<th style="text-align: left;">Комментарий</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Полнота набора</td>
+<td style="text-align: center;">✗</td>
+<td style="text-align: left;">Отсутствуют сценарии обработки ошибок, нехватки средств и отмены операций.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Непротиворечивость набора</td>
+<td style="text-align: center;">✗</td>
+<td style="text-align: left;">Противоречия между Ф-5 и API (лимиты), а также между Ф-4 и Ф-3 (время списания).</td>
+</tr>
+<tr>
+<td style="text-align: left;">Выполнимость набора</td>
+<td style="text-align: center;">✗</td>
+<td style="text-align: left;">Невозможно реализовать логику при наличии противоречивых требований к лимитам.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Понятность набора</td>
+<td style="text-align: center;">✗</td>
+<td style="text-align: left;">Использование субъективных формулировок и отсутствие определений терминов.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Возможность валидации</td>
+<td style="text-align: center;">✗</td>
+<td style="text-align: left;">Критерии приёмки не покрывают все функциональные требования.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Отсутствие дублей</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: left;">Дублирование не выявлено.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Нет лишних проектных решений</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: left;">Проектные решения в рамках допустимого.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Нет открытых мест (TBD)</td>
+<td style="text-align: center;">✗</td>
+<td style="text-align: left;">Наличие TBD в Ф-6 и пустых полей в API.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Ранжированность (IEEE 830)</td>
+<td style="text-align: center;">✗</td>
+<td style="text-align: left;">Приоритеты требований не указаны.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Модифицируемость (IEEE 830)</td>
+<td style="text-align: center;">✗</td>
+<td style="text-align: left;">Отсутствует версионность документа.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Прослеживаемость (IEEE 830)</td>
+<td style="text-align: center;">✗</td>
+<td style="text-align: left;">Многие требования не имеют идентификаторов и связи с критериями приёмки.</td>
+</tr>
+</tbody>
+</table>
+<h3>Замечания уровня набора</h3>
+<h4>F-01 · Критичный · Критерий приёмки (КП-2) противоречит требованиям</h4>
+<ul>
+<li><strong>Требования:</strong> R-14 (КП-2), R-04 (Ф-2)</li>
+<li><strong>Критерий:</strong> Непротиворечивость набора (<code>SET_CONSISTENT</code>) · правило DOC-TRACE</li>
+<li><strong>Где:</strong> строки 28, 49</li>
+<li><strong>Цитаты из документа:</strong><blockquote>
+<p>«Ф-2. Для каждой проведённой покупки отчисление равно разнице между суммой покупки, округлённой вверх до выбранного шага, и суммой покупки.» — <em>строка 28</em>
+«| Шаг 1 000 ₸, лимит 10 000 ₸ | Провести покупку на 1 230 ₸ | В копилку зачислено 230 ₸ |» — <em>строка 49</em></p>
+</blockquote>
+</li>
+<li><strong>Проблема:</strong> По требованиям получается: 770 ₸. В критерии ожидается: 230 ₸. При шаге 1 000 ₸ округление 1 230 ₸ вверх дает 2 000 ₸, отчисление должно быть 770 ₸, а не 230 ₸.</li>
+<li><strong>Чем опасно:</strong> Разработчик реализует правило из требования, а тестировщик проверит по критерию: тест упадёт или будет принят неверный результат.</li>
+<li><strong>Как исправить:</strong> Решить, какое правило верное, и привести требование и критерий к одному результату.</li>
+<li><strong>Проверка замечания:</strong> цитаты найдены в документе; подтверждено пересчётом; критик: подтверждено (Критерий приемки противоречит формуле Ф-2.)</li>
+</ul>
+<h4>F-03 · Критичный · Не описано: FIN-STATUS — Покупка совершена (авторизация), но еще не проведена (posting). Будет ли списано</h4>
+<ul>
+<li><strong>Требования:</strong> Ф-3</li>
+<li><strong>Критерий:</strong> Полнота набора (<code>SET_COMPLETE</code>) · правило FIN-STATUS</li>
+<li><strong>Где:</strong> строка 29</li>
+<li><strong>Цитаты из документа:</strong><blockquote>
+<p>«Ф-3. Отчисление списывается с карты и зачисляется на накопительный счёт сразу после проведения каждой покупки.» — <em>строка 29</em></p>
+</blockquote>
+</li>
+<li><strong>Проблема:</strong> Не определено, какой статус операции (авторизация или проводка) инициирует расчет отчисления. Сценарий: Покупка совершена (авторизация), но еще не проведена (posting). Будет ли списано отчисление сейчас или ждать клиринга?</li>
+<li><strong>Как исправить:</strong> Дописать правило в требования и добавить критерий приёмки для этого сценария.</li>
+<li><strong>Проверка замечания:</strong> цитаты найдены в документе; критик: подтверждено (Не определена точка отсчета (авторизация vs клиринг) для списания.)</li>
+</ul>
+<h4>F-05 · Критичный · Критерий приёмки (КП-3) противоречит требованиям</h4>
+<ul>
+<li><strong>Требования:</strong> R-15 (КП-3), R-04 (Ф-2), R-07 (Ф-5)</li>
+<li><strong>Критерий:</strong> Непротиворечивость набора (<code>SET_CONSISTENT</code>) · правило DOC-TRACE</li>
+<li><strong>Где:</strong> строки 31, 50</li>
+<li><strong>Цитаты из документа:</strong><blockquote>
+<p>«Ф-5. Сумма отчислений за календарный месяц не превышает лимита... После достижения лимита отчисления прекращаются до конца месяца.» — <em>строка 31</em>
+«| Шаг 100 ₸, лимит 1 000 ₸, за месяц отчислено 950 ₸ | Провести покупку на 1 210 ₸ | В копилку зачислено 90 ₸ |» — <em>строка 50</em></p>
+</blockquote>
+</li>
+<li><strong>Проблема:</strong> По требованиям получается: 50 ₸. В критерии ожидается: 90 ₸. С учетом лимита 1 000 ₸ и уже накопленных 950 ₸, система должна отчислить только 50 ₸, чтобы не превысить лимит.</li>
+<li><strong>Чем опасно:</strong> Разработчик реализует правило из требования, а тестировщик проверит по критерию: тест упадёт или будет принят неверный результат.</li>
+<li><strong>Как исправить:</strong> Решить, какое правило верное, и привести требование и критерий к одному результату.</li>
+<li><strong>Проверка замечания:</strong> цитаты найдены в документе; подтверждено пересчётом; критик: подтверждено (Критерий приемки противоречит логике лимита Ф-5.)</li>
+</ul>
+<h4>F-06 · Критичный · [RULE-TBD] Незаполненные разделы и заглушки</h4>
+<ul>
+<li><strong>Требования:</strong> R-06 (Ф-4)</li>
+<li><strong>Критерий:</strong> Полнота набора (<code>SET_COMPLETE</code>)</li>
+<li><strong>Где:</strong> строки 32, 44, 55</li>
+<li><strong>Цитаты из документа:</strong><blockquote>
+<p>«Ф-6. Если на карте недостаточно средств для отчисления — TBD.» — <em>строка 32</em>
+«заполняются тестировщиками» — <em>строка 44</em>
+«Документ (версия/дата) не заполнен. Пункты чек-листа приведены как в шаблоне, отметки не проставлены.» — <em>строка 55</em></p>
+</blockquote>
+</li>
+<li><strong>Проблема:</strong> В документе есть пометки о том, что содержание будет добавлено позже.</li>
+<li><strong>Как исправить:</strong> Заполнить разделы до передачи в разработку.</li>
+<li><strong>Проверка замечания:</strong> найдено правилом без ИИ; цитаты найдено правилом по тексту документа; критик: подтверждено (Наличие TBD и незаполненных разделов.)</li>
+</ul>
+<h4>F-08 · Существенный · Функциональные требования без критериев приёмки</h4>
+<ul>
+<li><strong>Требования:</strong> R-03 (Ф-1), R-05 (Ф-3), R-06 (Ф-4), R-08 (Ф-6), R-09 (Ф-7)</li>
+<li><strong>Критерий:</strong> Прослеживаемость (IEEE 830) (<code>TRACEABLE</code>) · правило DOC-TRACE</li>
+<li><strong>Где:</strong> строки 27, 29, 30</li>
+<li><strong>Цитаты из документа:</strong><blockquote>
+<p>«Ф-1. Клиент с активной картой KZT и открытым накопительным счётом включает округление и выбирает шаг: 100, 500 или 1 000 ₸. По умолчанию шаг 100 ₸, ок» — <em>строка 27</em>
+«Ф-3. Отчисление списывается с карты и зачисляется на накопительный счёт сразу после проведения каждой покупки.» — <em>строка 29</em>
+«Ф-4. Отчисления за день суммируются и списываются с карты одной операцией в 23:00.» — <em>строка 30</em></p>
+</blockquote>
+</li>
+<li><strong>Проблема:</strong> Для требований Ф-1, Ф-3, Ф-4, Ф-6, Ф-7 нет ни одного критерия приёмки: их выполнение нечем подтвердить.</li>
+<li><strong>Как исправить:</strong> Добавить критерии приёмки (условия, действие, ожидаемый результат) для каждого требования.</li>
+<li><strong>Проверка замечания:</strong> цитаты найдены в документе; критик: подтверждено (Отсутствие критериев приемки для ключевых функций.)</li>
+</ul>
+<h4>F-09 · Существенный · Не описано: FIN-REVERSAL — Клиент совершил покупку, отчисление ушло в копилку. Затем клиент сделал возврат</h4>
+<ul>
+<li><strong>Требования:</strong> Ф-2</li>
+<li><strong>Критерий:</strong> Полнота набора (<code>SET_COMPLETE</code>) · правило FIN-REVERSAL</li>
+<li><strong>Где:</strong> строка 28</li>
+<li><strong>Цитаты из документа:</strong><blockquote>
+<p>«Ф-2. Для каждой проведённой покупки отчисление равно разнице между суммой покупки, округлённой вверх до выбранного шага, и суммой покупки.» — <em>строка 28</em></p>
+</blockquote>
+</li>
+<li><strong>Проблема:</strong> Не описано поведение системы при возврате покупки (refund). Сценарий: Клиент совершил покупку, отчисление ушло в копилку. Затем клиент сделал возврат товара. Нужно ли сторнировать отчисление?</li>
+<li><strong>Как исправить:</strong> Дописать правило в требования и добавить критерий приёмки для этого сценария.</li>
+<li><strong>Проверка замечания:</strong> цитаты найдены в документе; критик: подтверждено (Не описана обработка возвратов (refund).)</li>
+</ul>
+<h4>F-11 · Существенный · [RULE-UNITS] Суммы в разных единицах</h4>
+<ul>
+<li><strong>Требования:</strong> весь документ</li>
+<li><strong>Критерий:</strong> Непротиворечивость набора (<code>SET_CONSISTENT</code>)</li>
+<li><strong>Где:</strong> строки 39, 22, 27</li>
+<li><strong>Цитаты из документа:</strong><blockquote>
+<p>«Хранить идентификатор карты, идентификатор накопительного счёта, сумму покупки в тиынах, сумму отчисления в тенге, шаг округления, месячный лимит и сумму отчислений за месяц.» — <em>строка 39</em>
+«Накопления → Копилка. На экране видны переключатель «Округлять покупки», выбор шага округления (100, 500 или 1 000 ₸), поле «Лимит в месяц, ₸», сумма отчислений за месяц и кнопка «Сохранить». Интерфейс должен быть удобным и интуитивно понятным.» — <em>строка 22</em>
+«Ф-1. Клиент с активной картой KZT и открытым накопительным счётом включает округление и выбирает шаг: 100, 500 или 1 000 ₸. По умолчанию шаг 100 ₸, округление выключено.» — <em>строка 27</em></p>
+</blockquote>
+</li>
+<li><strong>Проблема:</strong> Суммы встречаются и в основной единице, и в дробной («тиын…»). Нужно проверить, описан ли пересчёт при сравнении сумм.</li>
+<li><strong>Как исправить:</strong> Указать единицу хранения и сравнения и правило пересчёта.</li>
+<li><strong>Проверка замечания:</strong> найдено правилом без ИИ; цитаты найдено правилом по тексту документа; критик: подтверждено (Риск ошибок при расчетах из-за смешения единиц (тиыны/тенге).)</li>
+</ul>
+<h4>F-14 · Незначительный · [RULE-ID] 15 из 22 требований без идентификатора</h4>
+<ul>
+<li><strong>Требования:</strong> весь документ</li>
+<li><strong>Критерий:</strong> Прослеживаемость (IEEE 830) (<code>TRACEABLE</code>) · правило DOC-TRACE</li>
+<li><strong>Где:</strong> строки 18, 22, 37, 39, 41, 48 …</li>
+<li><strong>Цитаты из документа:</strong><blockquote>
+<p>«Помочь клиенту копить незаметно: после каждой покупки разница до округлённой суммы переводится на накопительный счёт «Копилка». Ожидаемый эффект — рос» — <em>строка 18</em>
+«На экране видны переключатель «Округлять покупки», выбор шага округления (100, 500 или 1 000 ₸), поле «Лимит в месяц, ₸», сумма отчислений за месяц и» — <em>строка 22</em>
+«Система должна работать быстро и стабильно при любой нагрузке.» — <em>строка 37</em></p>
+</blockquote>
+</li>
+<li><strong>Проблема:</strong> У требований R-01 (Цель), R-02 (Дизайн UI), R-10 (НФТ), R-11 (Данные), R-12 (Интеграция), R-13 (КП-1), R-14 (КП-2), R-15 (КП-3), R-16 (КП-4), R-17 (API-общие), R-18 (API-логика), R-19 (API-правила), R-20 (API-req), R-21 (API-resp), R-22 (API-статусы) нет собственного номера в документе: на них нельзя сослаться в тестах, задачах и при изменениях (IEEE 830, п. 4.3, прослеживаемость).</li>
+<li><strong>Как исправить:</strong> Присвоить каждому требованию уникальный идентификатор (например, НФ-1, Д-1, КП-1).</li>
+<li><strong>Проверка замечания:</strong> найдено правилом без ИИ; цитаты найдено правилом по результатам нарезки; критик: подтверждено (один из двух проходов критика сомневался: Требования в ТЗ не обязаны иметь уникальные ID в формате R-XX, если они уже имеют буквенно-цифровые идентификаторы (Ф-1, Ф-2 и т.д.). | Отсутствие идентификаторов у требований затрудняет трассировку.)</li>
+</ul>
+<h4>F-15 · Незначительный · Нарушено правило DOC-HYGIENE — Отсутствие версионности и подтверждения ревью делает невозможным контроль измене</h4>
+<ul>
+<li><strong>Требования:</strong> L0055</li>
+<li><strong>Критерий:</strong> Непротиворечивость набора (<code>SET_CONSISTENT</code>) · правило DOC-HYGIENE</li>
+<li><strong>Где:</strong> строка 55</li>
+<li><strong>Цитаты из документа:</strong><blockquote>
+<p>«Документ (версия/дата) не заполнен. Пункты чек-листа приведены как в шаблоне, отметки не проставлены.» — <em>строка 55</em></p>
+</blockquote>
+</li>
+<li><strong>Проблема:</strong> Документ не заполнен: отсутствуют версия, дата, автор и результаты ревью. Сценарий: Отсутствие версионности и подтверждения ревью делает невозможным контроль изменений.</li>
+<li><strong>Как исправить:</strong> Дописать правило в требования и добавить критерий приёмки для этого сценария.</li>
+<li><strong>Проверка замечания:</strong> цитаты найдены в документе; критик: подтверждено (Документ не оформлен (версия, дата).)</li>
+</ul>
+<h3>Проверка критериев приёмки исполнением</h3>
+<p>Каждый критерий приёмки «исполнен» по правилам документа шаг за шагом; результат сравнён с ожидаемым в критерии.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Критерий</th>
+<th style="text-align: left;">По требованиям получается</th>
+<th style="text-align: left;">В критерии ожидается</th>
+<th style="text-align: left;">Итог</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">R-13 (КП-1)</td>
+<td style="text-align: left;">70 ₸</td>
+<td style="text-align: left;">70 ₸</td>
+<td style="text-align: left;"><strong>совпадает</strong>. Расчет соответствует формуле Ф-2.</td>
+</tr>
+<tr>
+<td style="text-align: left;">R-14 (КП-2)</td>
+<td style="text-align: left;">770 ₸</td>
+<td style="text-align: left;">230 ₸</td>
+<td style="text-align: left;"><strong>РАСХОЖДЕНИЕ</strong>. При шаге 1 000 ₸ округление 1 230 ₸ вверх дает 2 000 ₸, отчисление должно быть 770 ₸, а не 230 ₸.</td>
+</tr>
+<tr>
+<td style="text-align: left;">R-15 (КП-3)</td>
+<td style="text-align: left;">50 ₸</td>
+<td style="text-align: left;">90 ₸</td>
+<td style="text-align: left;"><strong>РАСХОЖДЕНИЕ</strong>. С учетом лимита 1 000 ₸ и уже накопленных 950 ₸, система должна отчислить только 50 ₸, чтобы не превысить лимит.</td>
+</tr>
+<tr>
+<td style="text-align: left;">R-16 (КП-4)</td>
+<td style="text-align: left;">Отчисление не делается</td>
+<td style="text-align: left;">Отчисление не делается</td>
+<td style="text-align: left;"><strong>совпадает</strong>. Результат соответствует правилу кратности Ф-2.</td>
+</tr>
+</tbody>
+</table>
+<p>Функциональные требования без критериев приёмки: R-03 (Ф-1), R-05 (Ф-3), R-06 (Ф-4), R-08 (Ф-6), R-09 (Ф-7).</p>
+<h3>Проход по предметным правилам (методика <code>methodology/domain_rules.md</code>)</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Правило</th>
+<th style="text-align: left;">Статус</th>
+<th style="text-align: left;">Пояснение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>FIN-BOUNDS</code></td>
+<td style="text-align: left;"><strong>НАРУШЕНО</strong></td>
+<td style="text-align: left;">Противоречие в описании лимита: в функциональных требованиях указан диапазон до 50 000 ₸, в API — до 100 000 ₸. Сценарий: Клиент пытается установить лимит 75 000 ₸. Согласно Ф-5 это невозможно, согласно API — допустимо.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>API-STATUS</code></td>
+<td style="text-align: left;"><strong>НАРУШЕНО</strong></td>
+<td style="text-align: left;">Некорректное использование HTTP-кодов: ошибка бизнес-валидации возвращается с кодом 200. Сценарий: Клиент передает лимит 500 ₸ (вне диапазона). Система возвращает 200 OK с result ERROR, что нарушает семантику HTTP.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>DOC-HYGIENE</code></td>
+<td style="text-align: left;"><strong>НАРУШЕНО</strong></td>
+<td style="text-align: left;">Документ не заполнен: отсутствуют версия, дата, автор и результаты ревью. Сценарий: Отсутствие версионности и подтверждения ревью делает невозможным контроль изменений.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>FIN-STATUS</code></td>
+<td style="text-align: left;"><strong>не описано</strong></td>
+<td style="text-align: left;">Не определено, какой статус операции (авторизация или проводка) инициирует расчет отчисления. Сценарий: Покупка совершена (авторизация), но еще не проведена (posting). Будет ли списано отчисление сейчас или ждать клиринга?</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>FIN-REVERSAL</code></td>
+<td style="text-align: left;"><strong>не описано</strong></td>
+<td style="text-align: left;">Не описано поведение системы при возврате покупки (refund). Сценарий: Клиент совершил покупку, отчисление ушло в копилку. Затем клиент сделал возврат товара. Нужно ли сторнировать отчисление?</td>
+</tr>
+</tbody>
+</table>
+<h3>Сценарный прогон</h3>
+<p>Агент «прогнал» пограничные сценарии через правила документа, чтобы найти конфликты и пробелы.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">#</th>
+<th style="text-align: left;">Сценарий</th>
+<th style="text-align: left;">Какие пункты применяются</th>
+<th style="text-align: left;">Что следует из документа</th>
+<th style="text-align: left;">Итог</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">Покупка на 1000 ₸ при шаге 1000 ₸</td>
+<td style="text-align: left;">Ф-2</td>
+<td style="text-align: left;">Отчисление 0 ₸</td>
+<td style="text-align: left;"><strong>без замечаний</strong>.Соответствует правилу кратности. По пунктам: Ф-2: Отчисление не делается</td>
+</tr>
+<tr>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">Установка лимита 75 000 ₸</td>
+<td style="text-align: left;">Ф-5, L0101</td>
+<td style="text-align: left;">Конфликт</td>
+<td style="text-align: left;"><strong>КОНФЛИКТ</strong>.Разные правила для одного параметра. По пунктам: Ф-5: Запрещено; L0101: Разрешено</td>
+</tr>
+</tbody>
+</table>
+<h2>5. Уточняющие вопросы к автору ТЗ</h2>
+<p>Вопросы, без ответа на которые нельзя однозначно реализовать или протестировать требования. Ответы можно вписать в файл <code>*.answers.yaml</code> рядом с отчётом и запустить агента повторно с флагом <code>--answers</code>: агент пересмотрит выводы.</p>
+<p><strong>Q-01 · Высокий приоритет · кому: Архитектор / Аналитик</strong></p>
+<p>Какое событие является триггером для расчета отчисления: авторизация (блокировка средств) или проводка (клиринг)?</p>
+<p>Варианты ответа: а) Авторизация; б) Проводка (клиринг)</p>
+<p><em>Почему важно:</em> От этого зависит корректность списания средств и обработка возвратов, так как Ф-3 требует списания 'сразу после проведения'.</p>
+<p><em>Связано:</em> F-03, Ф-3</p>
+<p><strong>Q-02 · Высокий приоритет · кому: Бизнес-владелец</strong></p>
+<p>Как система должна обрабатывать возврат покупки (refund), если отчисление уже было совершено?</p>
+<p>Варианты ответа: а) Сторнировать отчисление; б) Не сторнировать; в) Другое</p>
+<p><em>Почему важно:</em> Отсутствие логики сторнирования приведет к некорректному накоплению средств на счете клиента.</p>
+<p><em>Связано:</em> F-09, Ф-2</p>
+<p><strong>Q-03 · Высокий приоритет · кому: Бизнес-владелец</strong></p>
+<p>Какое поведение системы при недостаточности средств на карте для списания отчисления (Ф-6)?</p>
+<p>Варианты ответа: а) Отменять отчисление; б) Списывать частично; в) Ставить в очередь на списание</p>
+<p><em>Почему важно:</em> Без этого правила невозможно реализовать логику обработки транзакций.</p>
+<p><em>Связано:</em> F-06, Ф-6</p>
+<p><strong>Q-04 · Высокий приоритет · кому: Аналитик</strong></p>
+<p>Каков верхний порог лимита отчислений в месяц?</p>
+<p>Варианты ответа: а) 50 000 ₸; б) 100 000 ₸</p>
+<p><em>Почему важно:</em> Противоречие между Ф-5 (50 000 ₸) и спецификацией API (100 000 ₸) не позволяет настроить валидацию.</p>
+<p><em>Связано:</em> F-04, Ф-5, L0101</p>
+<p><strong>Q-05 · Средний приоритет · кому: Архитектор</strong></p>
+<p>По какому курсу и на какой момент времени рассчитывается отчисление для покупок в иностранной валюте?</p>
+<p>Варианты ответа: а) Курс на момент авторизации; б) Курс на момент проводки; в) Другое</p>
+<p><em>Почему важно:</em> Ф-7 требует расчета, но не определяет механизм конвертации, что приведет к ошибкам в расчетах.</p>
+<p><em>Связано:</em> F-07, Ф-7</p>
+<h2>6. Чек-лист ревью требований (заполнен агентом)</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Пункт чек-листа</th>
+<th style="text-align: center;">Оценка агента</th>
+<th style="text-align: left;">Обоснование</th>
+<th style="text-align: left;">Замечания</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Техническое требование зафиксировано и покрывает бизнес-требование</td>
+<td style="text-align: center;">Частично</td>
+<td style="text-align: left;">Есть противоречия в расчетах (КП-2, КП-3) и лимитах.</td>
+<td style="text-align: left;">F-01, F-04, F-05</td>
+</tr>
+<tr>
+<td style="text-align: left;">Функциональная спецификация имеет структурированное описание по шаблону</td>
+<td style="text-align: center;">Частично</td>
+<td style="text-align: left;">Отсутствуют критерии приемки для ряда требований, есть TBD.</td>
+<td style="text-align: left;">F-06, F-08</td>
+</tr>
+<tr>
+<td style="text-align: left;">Описаны взаимодействия систем и компонентов (sequence-диаграммы)</td>
+<td style="text-align: center;">Да</td>
+<td style="text-align: left;">Диаграмма присутствует в п. L0035.</td>
+<td style="text-align: left;">—</td>
+</tr>
+<tr>
+<td style="text-align: left;">Требование покрывает спецификацию UX/UI</td>
+<td style="text-align: center;">Да</td>
+<td style="text-align: left;">UI описан в п. L0022.</td>
+<td style="text-align: left;">—</td>
+</tr>
+<tr>
+<td style="text-align: left;">Предусмотрена схема отката или скрытия функционала</td>
+<td style="text-align: center;">Нет</td>
+<td style="text-align: left;">Раздел не заполнен.</td>
+<td style="text-align: left;">F-06</td>
+</tr>
+<tr>
+<td style="text-align: left;">Требование может быть протестировано</td>
+<td style="text-align: center;">Нет</td>
+<td style="text-align: left;">НФТ (быстро/стабильно) неизмеримы, отсутствуют критерии для ряда функций.</td>
+<td style="text-align: left;">F-08, F-10</td>
+</tr>
+<tr>
+<td style="text-align: left;">Описаны модель данных или поток данных</td>
+<td style="text-align: center;">Да</td>
+<td style="text-align: left;">Данные описаны в п. L0039.</td>
+<td style="text-align: left;">—</td>
+</tr>
+<tr>
+<td style="text-align: left;">Нет противоречий и явных операционных рисков</td>
+<td style="text-align: center;">Нет</td>
+<td style="text-align: left;">Противоречия в логике списания (мгновенное vs 23:00) и расчетах.</td>
+<td style="text-align: left;">F-02, F-01, F-05</td>
+</tr>
+<tr>
+<td style="text-align: left;">Описана архитектура, есть согласование с архитекторами</td>
+<td style="text-align: center;">Нет</td>
+<td style="text-align: left;">Раздел согласования пуст.</td>
+<td style="text-align: left;">F-15</td>
+</tr>
+<tr>
+<td style="text-align: left;">Изменения, влияющие на другие системы, согласованы с ответственными</td>
+<td style="text-align: center;">Нет</td>
+<td style="text-align: left;">Раздел согласования пуст.</td>
+<td style="text-align: left;">F-15</td>
+</tr>
+<tr>
+<td style="text-align: left;">Нет рисков информационной безопасности</td>
+<td style="text-align: center;">Нет данных</td>
+<td style="text-align: left;">Раздел не заполнен.</td>
+<td style="text-align: left;">—</td>
+</tr>
+<tr>
+<td style="text-align: left;">Есть схема полного бизнес-процесса и реализуемой части</td>
+<td style="text-align: center;">Да</td>
+<td style="text-align: left;">BPMN схема упомянута в п. L0024.</td>
+<td style="text-align: left;">—</td>
+</tr>
+<tr>
+<td style="text-align: left;">Интеграционное взаимодействие описано чётко</td>
+<td style="text-align: center;">Частично</td>
+<td style="text-align: left;">Отсутствует URL для Prod, нарушение семантики HTTP-кодов.</td>
+<td style="text-align: left;">F-12, F-13</td>
+</tr>
+<tr>
+<td style="text-align: left;">Документ версионирован</td>
+<td style="text-align: center;">Нет</td>
+<td style="text-align: left;">Версия и дата не указаны.</td>
+<td style="text-align: left;">F-15</td>
+</tr>
+</tbody>
+</table>
+<h2>7. Сводка</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Показатель</th>
+<th style="text-align: right;">Значение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Требований выделено</td>
+<td style="text-align: right;">22</td>
+</tr>
+<tr>
+<td style="text-align: left;">Требований с замечаниями</td>
+<td style="text-align: right;">13</td>
+</tr>
+<tr>
+<td style="text-align: left;">Подтверждённых нарушений</td>
+<td style="text-align: right;">15</td>
+</tr>
+<tr>
+<td style="text-align: left;">из них критичных</td>
+<td style="text-align: right;">7</td>
+</tr>
+<tr>
+<td style="text-align: left;">из них существенных</td>
+<td style="text-align: right;">6</td>
+</tr>
+<tr>
+<td style="text-align: left;">из них незначительных</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr>
+<td style="text-align: left;">Сигналов автоматических правил</td>
+<td style="text-align: right;">7</td>
+</tr>
+<tr>
+<td style="text-align: left;">Отклонено замечаний (верификатор и критик)</td>
+<td style="text-align: right;">7</td>
+</tr>
+<tr>
+<td style="text-align: left;">Уточняющих вопросов (высокий приоритет)</td>
+<td style="text-align: right;">5 (4)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Нарушения по типам:</strong> Противоречивые — 6, Неполные — 6, Прочие — 2, Непроверяемые — 1.</p>
+<h3>Критичные дефекты</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">ID</th>
+<th style="text-align: left;">Тип</th>
+<th style="text-align: left;">Дефект</th>
+<th style="text-align: left;">Требования</th>
+<th style="text-align: left;">Где</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">F-01</td>
+<td style="text-align: left;">Противоречивые</td>
+<td style="text-align: left;">Критерий приёмки (КП-2) противоречит требованиям</td>
+<td style="text-align: left;">R-14 (КП-2), R-04 (Ф-2)</td>
+<td style="text-align: left;">строки 28, 49</td>
+</tr>
+<tr>
+<td style="text-align: left;">F-02</td>
+<td style="text-align: left;">Неполные</td>
+<td style="text-align: left;">Противоречие между мгновенным и отложенным списанием</td>
+<td style="text-align: left;">R-05 (Ф-3), R-06 (Ф-4), Ф-3, Ф-4</td>
+<td style="text-align: left;">строки 29, 30</td>
+</tr>
+<tr>
+<td style="text-align: left;">F-03</td>
+<td style="text-align: left;">Неполные</td>
+<td style="text-align: left;">Не описано: FIN-STATUS — Покупка совершена (авторизация), но еще не проведена (posting). Будет ли списано</td>
+<td style="text-align: left;">Ф-3</td>
+<td style="text-align: left;">строка 29</td>
+</tr>
+<tr>
+<td style="text-align: left;">F-04</td>
+<td style="text-align: left;">Противоречивые</td>
+<td style="text-align: left;">Противоречие верхнего порога лимита между требованиями и API</td>
+<td style="text-align: left;">L0101, R-07 (Ф-5), R-19 (API-правила), Ф-5</td>
+<td style="text-align: left;">строки 31, 101</td>
+</tr>
+<tr>
+<td style="text-align: left;">F-05</td>
+<td style="text-align: left;">Противоречивые</td>
+<td style="text-align: left;">Критерий приёмки (КП-3) противоречит требованиям</td>
+<td style="text-align: left;">R-15 (КП-3), R-04 (Ф-2), R-07 (Ф-5)</td>
+<td style="text-align: left;">строки 31, 50</td>
+</tr>
+<tr>
+<td style="text-align: left;">F-06</td>
+<td style="text-align: left;">Неполные</td>
+<td style="text-align: left;">[RULE-TBD] Незаполненные разделы и заглушки</td>
+<td style="text-align: left;">R-06 (Ф-4)</td>
+<td style="text-align: left;">строки 32, 44, 55</td>
+</tr>
+<tr>
+<td style="text-align: left;">F-07</td>
+<td style="text-align: left;">Неполные</td>
+<td style="text-align: left;">Отсутствует логика конвертации валют</td>
+<td style="text-align: left;">R-09 (Ф-7)</td>
+<td style="text-align: left;">строка 33</td>
+</tr>
+</tbody>
+</table>
+<h3>Существенные дефекты</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">ID</th>
+<th style="text-align: left;">Тип</th>
+<th style="text-align: left;">Дефект</th>
+<th style="text-align: left;">Где</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">F-08</td>
+<td style="text-align: left;">Прочие</td>
+<td style="text-align: left;">Функциональные требования без критериев приёмки</td>
+<td style="text-align: left;">строки 27, 29, 30</td>
+</tr>
+<tr>
+<td style="text-align: left;">F-09</td>
+<td style="text-align: left;">Неполные</td>
+<td style="text-align: left;">Не описано: FIN-REVERSAL — Клиент совершил покупку, отчисление ушло в копилку. Затем клиент сделал возврат</td>
+<td style="text-align: left;">строка 28</td>
+</tr>
+<tr>
+<td style="text-align: left;">F-10</td>
+<td style="text-align: left;">Непроверяемые</td>
+<td style="text-align: left;">Неизмеримые требования к производительности</td>
+<td style="text-align: left;">строка 37</td>
+</tr>
+<tr>
+<td style="text-align: left;">F-11</td>
+<td style="text-align: left;">Противоречивые</td>
+<td style="text-align: left;">[RULE-UNITS] Суммы в разных единицах</td>
+<td style="text-align: left;">строки 39, 22, 27</td>
+</tr>
+<tr>
+<td style="text-align: left;">F-12</td>
+<td style="text-align: left;">Неполные</td>
+<td style="text-align: left;">Отсутствует URL для продуктовой среды</td>
+<td style="text-align: left;">строка 89</td>
+</tr>
+<tr>
+<td style="text-align: left;">F-13</td>
+<td style="text-align: left;">Противоречивые</td>
+<td style="text-align: left;">Нарушение семантики HTTP-кодов</td>
+<td style="text-align: left;">строка 124</td>
+</tr>
+</tbody>
+</table>
+<h2>8. Итог</h2>
+<p><strong>Можно ли начинать разработку:</strong> нет. <strong>Можно ли начинать тестирование (тест-дизайн):</strong> нет.</p>
+<p>Документ содержит критические противоречия в бизнес-логике (списание средств, расчеты округления) и отсутствие описания обработки исключительных ситуаций. Начинать разработку нельзя до устранения логических конфликтов и уточнения TBD-пунктов.</p>
+<p>Правило решения: есть критичный дефект → «нет»; есть только существенные → «условно»; только незначительные → «да» (<code>methodology/severity.md</code>).</p>
+<p><strong>Что исправить в первую очередь:</strong></p>
+<ol>
+<li>Устранить противоречие между мгновенным списанием (Ф-3) и списанием в 23:00 (Ф-4) (fid: F-02).</li>
+<li>Исправить ошибки в расчетах критериев приемки КП-2 и КП-3 (fid: F-01, F-05).</li>
+<li>Устранить противоречие в лимитах между Ф-5 и API (fid: F-04).</li>
+<li>Определить логику обработки возвратов (refund) и недостаточности средств (fid: F-09, F-06).</li>
+<li>Заполнить метаданные документа (версия, дата, согласования) (fid: F-15).</li>
+</ol>
+<h2>Приложение А. Автоматические проверки без ИИ</h2>
+<p>Правила-шаблоны (<code>tz_auditor/rules.py</code>) работают без модели и дают одинаковый результат при каждом запуске.</p>
+<p><strong>[RULE-WEAK] Размытые формулировки</strong> (Незначительный, строки 22, 32, 37, 41). Найдены слова без измеримого значения. Каждое нужно проверить: можно ли понять его двумя способами и как проверить тестом.</p>
+<blockquote>
+<p>Накопления → Копилка. На экране видны переключатель «Округлять покупки», выбор шага округления (100, 500 или 1 000 ₸), поле «Лимит в месяц, ₸», сумма отчислений за месяц и кнопка «Сохранить». Интерфейс должен быть удобным и интуитивно понятным.
+Ф-6. Если на карте недостаточно средств для отчисления — TBD.
+Система должна работать быстро и стабильно при любой нагрузке.</p>
+</blockquote>
+<p><strong>[RULE-TBD] Незаполненные разделы и заглушки</strong> (Существенный, строки 32, 44, 55). В документе есть пометки о том, что содержание будет добавлено позже.</p>
+<blockquote>
+<p>Ф-6. Если на карте недостаточно средств для отчисления — TBD.
+заполняются тестировщиками
+Документ (версия/дата) не заполнен. Пункты чек-листа приведены как в шаблоне, отметки не проставлены.</p>
+</blockquote>
+<p><strong>[RULE-CHECKLIST] Варианты «Да / Нет» без выбора</strong> (Незначительный, строки 58, 59, 60, 61, 62, 63 …). В 14 строках остались варианты ответа шаблона без выбора: чек-лист не заполнен. Всего совпадений: 14.</p>
+<blockquote>
+<p>| Техническое требование зафиксировано и покрывает бизнес-требование | Да / Нет | Да / Нет |  |
+| Функциональная спецификация имеет структурированное описание (по стандарту, шаблону) | Да / Нет | Да / Нет |  |
+| Sequence-диаграммы, предусмотрены взаимодействия систем, компонентов и решений | Да / Нет / Не требуется | Да / Нет / Не требуется |  |</p>
+</blockquote>
+<p><strong>[RULE-EMPTY] Пустые поля в таблицах</strong> (Незначительный, строки 14, 90, 117, 120). Поля шаблона заполнены прочерком или пустые строки таблиц.</p>
+<blockquote>
+<p>| Задача в JIRA | — |
+| Swagger | — |
+| result | string | OK / ERROR | Исход сохранения | — |</p>
+</blockquote>
+<p><strong>[RULE-UNITS] Суммы в разных единицах</strong> (Существенный, строки 39, 22, 27). Суммы встречаются и в основной единице, и в дробной («тиын…»). Нужно проверить, описан ли пересчёт при сравнении сумм.</p>
+<blockquote>
+<p>Хранить идентификатор карты, идентификатор накопительного счёта, сумму покупки в тиынах, сумму отчисления в тенге, шаг округления, месячный лимит и сумму отчислений за месяц.
+Накопления → Копилка. На экране видны переключатель «Округлять покупки», выбор шага округления (100, 500 или 1 000 ₸), поле «Лимит в месяц, ₸», сумма отчислений за месяц и кнопка «Сохранить». Интерфейс должен быть удобным и интуитивно понятным.
+Ф-1. Клиент с активной картой KZT и открытым накопительным счётом включает округление и выбирает шаг: 100, 500 или 1 000 ₸. По умолчанию шаг 100 ₸, округление выключено.</p>
+</blockquote>
+<p><strong>[RULE-VERSION] Не указана версия документа</strong> (Незначительный, строки 55, 71). Номер версии документа не найден.</p>
+<blockquote>
+<p>Документ (версия/дата) не заполнен. Пункты чек-листа приведены как в шаблоне, отметки не проставлены.
+| Поддерживается версионность документа / зафиксирована | Да / Нет | Да / Нет |  |</p>
+</blockquote>
+<p><strong>[RULE-ID] 15 из 22 требований без идентификатора</strong> (Незначительный, строки 18, 22, 37, 39, 41, 48 …). У требований R-01 (Цель), R-02 (Дизайн UI), R-10 (НФТ), R-11 (Данные), R-12 (Интеграция), R-13 (КП-1), R-14 (КП-2), R-15 (КП-3), R-16 (КП-4), R-17 (API-общие), R-18 (API-логика), R-19 (API-правила), R-20 (API-req), R-21 (API-resp), R-22 (API-статусы) нет собственного номера в документе: на них нельзя сослаться в тестах, задачах и при изменениях (IEEE 830, п. 4.3, прослеживаемость).</p>
+<blockquote>
+<p>Помочь клиенту копить незаметно: после каждой покупки разница до округлённой суммы переводится на накопительный счёт «Копилка». Ожидаемый эффект — рос
+На экране видны переключатель «Округлять покупки», выбор шага округления (100, 500 или 1 000 ₸), поле «Лимит в месяц, ₸», сумма отчислений за месяц и 
+Система должна работать быстро и стабильно при любой нагрузке.</p>
+</blockquote>
+<h2>Приложение Б. Отклонённые замечания</h2>
+<p>Замечания, которые агент нашёл, но не включил в отчёт: цитата не подтвердилась в тексте или критик признал их ложными или дублями. Показаны для прозрачности.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">ID</th>
+<th style="text-align: left;">Замечание</th>
+<th style="text-align: left;">Причина отклонения</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">X-01</td>
+<td style="text-align: left;">Субъективное требование к интерфейсу</td>
+<td style="text-align: left;">Это описание UX-цели, не влияющее на техническую реализацию алгоритма.</td>
+</tr>
+<tr>
+<td style="text-align: left;">X-02</td>
+<td style="text-align: left;">Незаполненное требование (TBD) для сценария нехватки средств</td>
+<td style="text-align: left;">дубль замечания «[RULE-TBD] Незаполненные разделы и заглушки». TBD в критическом сценарии нехватки средств.</td>
+</tr>
+<tr>
+<td style="text-align: left;">X-03</td>
+<td style="text-align: left;">Противоречие лимита накоплений</td>
+<td style="text-align: left;">дубль замечания «Противоречие верхнего порога лимита между требованиями и API». Дубль P-04.</td>
+</tr>
+<tr>
+<td style="text-align: left;">X-04</td>
+<td style="text-align: left;">Нарушено правило FIN-BOUNDS — Клиент пытается установить лимит 75 000 ₸. Согласно Ф-5 это невозможно, согласно</td>
+<td style="text-align: left;">дубль замечания «Противоречие верхнего порога лимита между требованиями и API». Дубль P-04.</td>
+</tr>
+<tr>
+<td style="text-align: left;">X-05</td>
+<td style="text-align: left;">Нарушено правило API-STATUS — Клиент передает лимит 500 ₸ (вне диапазона). Система возвращает 200 OK с result</td>
+<td style="text-align: left;">дубль замечания «Нарушение семантики HTTP-кодов». Дубль P-09.</td>
+</tr>
+<tr>
+<td style="text-align: left;">X-06</td>
+<td style="text-align: left;">Противоречие лимита накоплений</td>
+<td style="text-align: left;">дубль замечания «Противоречие верхнего порога лимита между требованиями и API». Дубль P-04.</td>
+</tr>
+<tr>
+<td style="text-align: left;">X-07</td>
+<td style="text-align: left;">Противоречие времени списания</td>
+<td style="text-align: left;">дубль замечания «Противоречие между мгновенным и отложенным списанием». Дубль P-02.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<p><em>ТЗ-Аудитор 1.2.0 (коммит 87f8dd8). Модель gemini-3.6-flash → gemini-3.5-flash → gemini-3.5-flash-lite → gemini-3.1-flash-lite (переключение на резервную модель). 2026-12-02 17:35:57 Qyzylorda Standard Time.</em></p></body></html>

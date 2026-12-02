@@ -1,0 +1,57 @@
+[17:21:58] ТЗ-Аудитор: документ examples\kopilka.docx, модель gemini-3.6-flash (gemini)
+[17:21:59] 1/10 Чтение документа
+[17:21:59] 2/10 Автоматические правила (без ИИ)
+[17:21:59]   · сигналов: 6
+[17:21:59] 3/10 Нарезка на требования
+[17:22:01]   ↪ модель gemini-3.6-flash перегружена (503); переключаюсь на резервную gemini-3.5-flash
+[17:22:06]   ↪ модель gemini-3.5-flash перегружена (503); переключаюсь на резервную gemini-3.5-flash-lite
+[17:22:14]   · extract-1: готово за 8.6 с
+[17:22:15]   · требований: 22
+[17:22:15] 4/10 Проверка каждого требования
+[17:22:22]   · assess-1: готово за 7.2 с
+[17:22:26]   ↪ модель gemini-3.5-flash-lite перегружена (503); переключаюсь на резервную gemini-3.1-flash-lite
+[17:22:29]   · assess-2: временная ошибка (503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand ), повтор через 10 с
+[17:22:42]   · assess-2: временная ошибка (503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand ), повтор через 15 с
+[17:23:04]   · assess-2: готово за 7.5 с
+[17:23:08]   · assess-3: готово за 4.3 с
+[17:23:08] 5/10 Проверка критериев приёмки исполнением
+[17:23:10]   · ac-check-1: временная ошибка (503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand ), повтор через 10 с
+[17:23:34]   · ac-check-1: временная ошибка (503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand ), повтор через 15 с
+[17:23:50]   · ac-check-1: временная ошибка (503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand ), повтор через 22 с
+[17:24:16]   · ac-check-1: временная ошибка (503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand ), повтор через 34 с
+[17:24:57]   · ac-check-1: временная ошибка (503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand ), повтор через 51 с
+[17:25:54]   · ac-check-1: готово за 5.6 с
+[17:26:01]   · ac-check-2: готово за 7.8 с
+[17:26:01]   · критериев проверено: 4, расхождений: 2, без критериев: 5
+[17:26:01] 6/10 Проход по предметным правилам методики
+[17:26:04]   · rules-pass: готово за 2.7 с
+[17:26:04]   · правил: 5, нарушено: 3, не описано: 2
+[17:26:07]   · pair-check: временная ошибка (503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand ), повтор через 10 с
+[17:26:20]   · pair-check: временная ошибка (503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand ), повтор через 15 с
+[17:26:38]   · pair-check: временная ошибка (503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand ), повтор через 22 с
+[17:27:59]   · pair-check: ответ не по формату (в ответе нет поля «pairs» нужного типа), прошу модель исправить
+[17:28:00]   · pair-check: временная ошибка (503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand ), повтор через 51 с
+[17:28:54]   · pair-check: ответ не по формату (в ответе нет поля «pairs» нужного типа), прошу модель исправить
+[17:28:54]   ! Шаг «попарная проверка» не выполнен: pair-check: не удалось получить ответ после 5 попыток: в ответе нет поля «pairs» нужного типа.
+[17:28:54] 7/10 Проверка набора и сценарный прогон
+[17:28:58]   · set-review: готово за 4.4 с
+[17:28:58] 8/10 Верификация цитат (без ИИ)
+[17:28:58]   · подтверждено цитатами: 22, отклонено: 0
+[17:28:58] 9/10 Независимый критик
+[17:30:08]   · critic-1: готово за 70.0 с
+[17:30:10]   · critic-2: временная ошибка (503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand ), повтор через 10 с
+[17:33:21]   · critic-2: временная ошибка (504 DEADLINE_EXCEEDED. {'error': {'code': 504, 'message': 'Deadline expired before operation could complete.', 'status':), повтор через 15 с
+[17:33:38]   · critic-2: временная ошибка (503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand ), повтор через 22 с
+[17:34:02]   · critic-2: временная ошибка (503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand ), повтор через 34 с
+[17:34:37]   · critic-2: временная ошибка (503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand ), повтор через 51 с
+[17:35:51]   · critic-2: готово за 22.9 с
+[17:35:51]   · осталось замечаний: 15, отклонено критиком: 7
+[17:35:51] 10/10 Вопросы, чек-лист и итог
+[17:35:57]   · synthesis: готово за 5.6 с
+[17:35:58] Готово. Файлы отчёта:
+[17:35:58]   reports\kopilka\report.md
+[17:35:58]   reports\kopilka\report.html
+[17:35:58]   reports\kopilka\report.json
+[17:35:58]   reports\kopilka\report.answers.yaml
+[17:35:58]   reports\kopilka\report.log (журнал прогона)
+[17:35:58] Итог: требований 22, замечаний 15, разработка: нет, тестирование: нет.

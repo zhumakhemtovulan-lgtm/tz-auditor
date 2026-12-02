@@ -1,0 +1,94 @@
+# Эталон команды для «Пример ТЗ — Копилка.docx». Агенту этот файл НЕ передаётся.
+# Номера строк — как их видит агент при чтении DOCX (строки отчёта L0029 и т. п.).
+# Проверка: python eval/eval.py examples/gold_kopilka.yaml reports/kopilka/report.json
+
+- id: K-01
+  title: "Ф-3 (отчисление сразу после покупки) противоречит Ф-4 (одной операцией в 23:00)"
+  lines: [29, 30]
+  keywords: ["ф-3", "ф-4", "23:00", "сразу", "момент", "противореч", "конфликт", "fin-conflict"]
+  severity: critical
+- id: K-02
+  title: "Критерий приёмки №2: при шаге 1 000 ₸ покупка 1 230 ₸ даёт 770 ₸, а не 230 ₸"
+  lines: [28, 49]
+  keywords: ["критери", "приёмк", "приемк", "230", "770", "fin-rounding"]
+  severity: critical
+- id: K-03
+  title: "Критерий приёмки №3: 950 + 90 = 1 040 ₸ превышает месячный лимит 1 000 ₸ (Ф-5)"
+  lines: [31, 50]
+  keywords: ["лимит", "критери", "приёмк", "приемк", "fin-bounds"]
+  severity: major
+- id: K-04
+  title: "Не описано частичное отчисление, когда до лимита осталось меньше отчисления"
+  lines: [31]
+  keywords: ["лимит", "частич", "остат", "fin-bounds", "fin-state"]
+  severity: major
+- id: K-05
+  title: "Ф-6: недостаточно средств на карте — заглушка TBD"
+  lines: [32]
+  keywords: ["tbd", "недостат", "средств", "заглуш", "rule-tbd", "rule-empty"]
+  severity: major
+- id: K-06
+  title: "Не описан возврат покупки: возвращается ли отчисление из копилки"
+  lines: [28]
+  keywords: ["возврат", "fin-reversal"]
+  severity: major
+- id: K-07
+  title: "Ф-7: от какой суммы считать валютную покупку — в валюте или в тенге после конвертации"
+  lines: [33]
+  keywords: ["валют", "fin-currency"]
+  severity: major
+- id: K-08
+  title: "Не указан часовой пояс для 23:00 и границы календарного месяца"
+  lines: [30, 31]
+  keywords: ["часов", "пояс", "fin-tz", "fin-cutoff", "месяц"]
+  severity: major
+- id: K-09
+  title: "В депозитную систему передаётся полный номер карты"
+  lines: [35]
+  keywords: ["номер карты", "безопас", "nfr-security", "pan", "персональн"]
+  severity: major
+- id: K-10
+  title: "НФТ «быстро и стабильно при любой нагрузке» неизмеримо"
+  lines: [37]
+  keywords: ["нфт", "нефункц", "nfr-measurable", "rule-nfr", "измерим", "быстро"]
+  severity: major
+- id: K-11
+  title: "Покупка в тиынах, отчисление в тенге — пересчёт не описан"
+  lines: [39]
+  keywords: ["тиын", "единиц", "fin-units", "rule-units"]
+  severity: major
+- id: K-12
+  title: "«Повторная доставка обрабатывается корректно» — нет ключа идемпотентности и идентификатора операции"
+  lines: [39, 41]
+  keywords: ["идемпотент", "повторн", "дубл", "fin-idempotency"]
+  severity: major
+- id: K-13
+  title: "Лимит в API до 100 000 ₸ противоречит Ф-5 (до 50 000 ₸)"
+  lines: [31, 101, 110]
+  keywords: ["лимит", "100 000", "50 000", "fin-bounds", "api-contract"]
+  severity: major
+- id: K-14
+  title: "Ошибка лимита возвращается с HTTP 200 и result ERROR"
+  lines: [124]
+  keywords: ["200", "статус", "api-status"]
+  severity: major
+- id: K-15
+  title: "step: integer в запросе, string в ответе"
+  lines: [109, 118]
+  keywords: ["step", "тип", "api-contract"]
+  severity: major
+- id: K-16
+  title: "«Удобным и интуитивно понятным» — непроверяемая формулировка UI"
+  lines: [22]
+  keywords: ["удобн", "интуитив", "размыт", "rule-weak", "ui"]
+  severity: minor
+- id: K-17
+  title: "Цель без измеримого показателя и срока"
+  lines: [18]
+  keywords: ["цел", "измерим", "показател", "kpi"]
+  severity: minor
+- id: K-18
+  title: "Нет Prod URL и Swagger; не заполнены версия, согласующие и чек-лист"
+  lines: [55, 89, 90]
+  keywords: ["prod", "swagger", "api-env", "верси", "согласующ", "rule-version", "rule-checklist", "doc-hygiene"]
+  severity: minor
