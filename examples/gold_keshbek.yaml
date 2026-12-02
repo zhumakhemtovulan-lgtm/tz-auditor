@@ -1,0 +1,66 @@
+# Эталон для examples/keshbek.pdf. Агенту не передаётся.
+- id: C-01
+  title: "Ф-3 (кешбэк сразу после авторизации) противоречит Ф-4 (после проведения, раз в месяц)"
+  lines: [43, 44]
+  keywords: ["ф-3", "ф-4", "авторизац", "провед", "противореч", "конфликт", "fin-conflict", "fin-status"]
+  severity: critical
+- id: C-02
+  title: "Критерий №3: всего 20 400 ₸ при лимите 20 000 ₸ (Ф-5)"
+  lines: [46, 72, 73]
+  keywords: ["лимит", "20 000", "20 400", "критери", "приёмк", "приемк", "fin-bounds"]
+  severity: critical
+- id: C-03
+  title: "Критерий №4 сохраняет 4 категории, а Ф-1 разрешает 3"
+  lines: [38, 74]
+  keywords: ["категори", "критери", "приёмк", "приемк"]
+  severity: major
+- id: C-04
+  title: "API разрешает от 1 до 5 категорий, а Ф-1 — ровно 3"
+  lines: [38, 97, 98]
+  keywords: ["категори", "api-contract", "1 до 5"]
+  severity: major
+- id: C-05
+  title: "«Округляется по правилам банка» — правило не указано"
+  lines: [48]
+  keywords: ["округл", "fin-rounding"]
+  severity: major
+- id: C-06
+  title: "Возврат: что если кешбэк уже выплачен или упёрся в лимит; частичный возврат"
+  lines: [47]
+  keywords: ["возврат", "fin-reversal"]
+  severity: major
+- id: C-07
+  title: "Нет списка MCC-кодов для каждой категории"
+  lines: [41, 42]
+  keywords: ["mcc", "fin-classify", "категори"]
+  severity: major
+- id: C-08
+  title: "Выбор меняется до 5-го: какие категории действуют для покупок 1–5 числа"
+  lines: [38, 39, 40]
+  keywords: ["5-го", "смен", "выбор", "fin-state", "fin-cutoff"]
+  severity: major
+- id: C-09
+  title: "НФТ «высокую нагрузку» неизмеримо"
+  lines: [51]
+  keywords: ["нфт", "нефункц", "нагрузк", "измерим", "nfr-measurable", "rule-nfr"]
+  severity: major
+- id: C-10
+  title: "Суммы без единиц и точности: cashbackTotal number, сумма покупки в данных"
+  lines: [54, 55, 107]
+  keywords: ["единиц", "тиын", "fin-units", "rule-units", "number", "тип"]
+  severity: major
+- id: C-11
+  title: "Нет идентификатора операции: повторное начисление по одной покупке"
+  lines: [54, 55]
+  keywords: ["идемпотент", "повторн", "дубл", "идентификатор операц", "fin-idempotency"]
+  severity: major
+- id: C-12
+  title: "Не указан часовой пояс для начала месяца и 5-го числа"
+  lines: [38, 39]
+  keywords: ["часов", "пояс", "fin-tz"]
+  severity: minor
+- id: C-13
+  title: "Нет 403/404 для чужой карты; нет Prod URL; не заполнена версия"
+  lines: [78, 90, 110, 117]
+  keywords: ["403", "404", "prod", "api-status", "api-env", "верси", "doc-hygiene"]
+  severity: minor

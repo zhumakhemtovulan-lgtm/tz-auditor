@@ -51,9 +51,15 @@ EXAMPLES = [
      ["reports/kopilka/report.json"]),
 ]
 # Файлы, которые можно проверить одной кнопкой (если они есть).
+# Названия примеров из папки examples/; остальные файлы оттуда показываются по имени.
+EXAMPLE_TITLES = {
+    "kopilka.docx": "Копилка: округление покупок",
+    "autoplatezh.docx": "Автоплатёж по кредиту",
+    "keshbek.pdf": "Кешбэк по категориям",
+    "perevod.md": "Перевод по номеру телефона",
+}
 SAMPLES = [
     ("docs/requirements.md", "ТЗ кейса банка", "проверка займёт 10–15 минут; повторно — быстрее, из кэша"),
-    ("examples/kopilka.docx", "Пример ТЗ «Копилка» (DOCX)", "новый документ, которого агент не видел"),
     ("tests/fixtures/encrypted.pdf", "PDF с паролем", "битый файл: ответ сразу"),
     ("tests/fixtures/truncated.pdf", "Обрезанный PDF", "битый файл: ответ сразу"),
     ("tests/fixtures/scan.pdf", "Скан без текста", "битый файл: ответ сразу"),
@@ -75,6 +81,19 @@ def resolve_src(path: str) -> str:
         if cand.exists():
             return str(cand)
     return str(p)
+
+
+def samples() -> list[tuple[str, str, str]]:
+    """ТЗ кейса, все документы из examples/ и битые файлы из тестов — то, что есть на диске."""
+    items = [SAMPLES[0]]
+    ex = ROOT / "examples"
+    if ex.is_dir():
+        for p in sorted(ex.iterdir()):
+            if p.is_file() and p.suffix.lower() in ALLOWED:
+                items.append((f"examples/{p.name}", EXAMPLE_TITLES.get(p.name, p.stem),
+                              f"{p.suffix[1:].upper()} · новый документ, которого агент не видел"))
+    items += SAMPLES[1:]
+    return [(p, t, n) for p, t, n in items if (ROOT / p).exists()]
 
 
 def _now() -> str:
@@ -362,7 +381,7 @@ class Handler(BaseHTTPRequestHandler):
             if parts[1:] == ["runs"]:
                 return self.json(STORE.list())
             if parts[1:] == ["samples"]:
-                return self.json([{"path": p, "title": t, "note": n} for p, t, n in SAMPLES if (ROOT / p).exists()])
+                return self.json([{"path": p, "title": t, "note": n} for p, t, n in samples()])
             if len(parts) >= 3 and parts[1] == "runs":
                 run = self.run_or_404(parts[2])
                 if not run:
@@ -415,7 +434,7 @@ class Handler(BaseHTTPRequestHandler):
             if parts[:2] == ["api", "sample"]:
                 req = json.loads(self.body() or b"{}")
                 rel = req.get("path", "")
-                if rel not in {p for p, _, _ in SAMPLES} or not (ROOT / rel).exists():
+                if rel not in {p for p, _, _ in samples()}:
                     return self.err("Пример не найден", 404)
                 run = STORE.new_run(Path(rel).name, ROOT / rel)
                 start(audit_job, run)

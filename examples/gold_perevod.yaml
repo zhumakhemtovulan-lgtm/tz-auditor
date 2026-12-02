@@ -1,0 +1,71 @@
+# Эталон для examples/perevod.md. Агенту не передаётся.
+- id: P-01
+  title: "Критерий №1: сверх 500 000 ₸ только 50 000 ₸, комиссия 500 ₸, а не 1 000 ₸"
+  lines: [35, 54]
+  keywords: ["комисс", "критери", "приёмк", "приемк", "1 000", "500"]
+  severity: critical
+- id: P-02
+  title: "Критерий №2: перевод 50 ₸ выполнен, хотя минимум по Ф-2 — 100 ₸"
+  lines: [34, 55]
+  keywords: ["50", "минимум", "100", "критери", "приёмк", "приемк", "fin-bounds"]
+  severity: critical
+- id: P-03
+  title: "Ф-1 показывает отправителю полное имя и номер карты получателя"
+  lines: [33]
+  keywords: ["номер карты", "персональн", "безопас", "nfr-security", "имя"]
+  severity: major
+- id: P-04
+  title: "Ф-5: если антифрод не ответил, перевод выполняется"
+  lines: [37]
+  keywords: ["антифрод", "не ответил", "таймаут"]
+  severity: major
+- id: P-05
+  title: "Ф-7 (отмена 10 минут) против Ф-6 (деньги и push получателю сразу)"
+  lines: [38, 39]
+  keywords: ["отмен", "ф-6", "ф-7", "противореч", "fin-conflict"]
+  severity: major
+- id: P-06
+  title: "«Начало суток» и месяц — не указан часовой пояс"
+  lines: [35, 36]
+  keywords: ["часов", "пояс", "сутк", "fin-tz", "fin-cutoff"]
+  severity: major
+- id: P-07
+  title: "НФТ «мгновенно» неизмеримо"
+  lines: [42]
+  keywords: ["нфт", "нефункц", "мгновен", "измерим", "nfr-measurable", "rule-nfr"]
+  severity: major
+- id: P-08
+  title: "Идемпотентность заявлена, но ключ не определён"
+  lines: [45, 48]
+  keywords: ["идемпотент", "дважды", "повторн", "дубл", "fin-idempotency"]
+  severity: major
+- id: P-09
+  title: "Перевод денег через HTTP GET с параметрами в строке запроса"
+  lines: [70, 74, 78, 79, 80]
+  keywords: ["get", "api-semantics", "query"]
+  severity: major
+- id: P-10
+  title: "Превышение лимита возвращается с HTTP 200"
+  lines: [83]
+  keywords: ["200", "статус", "api-status"]
+  severity: major
+- id: P-11
+  title: "В API нет авторизации и статуса 401/403"
+  lines: [67, 72, 83, 85]
+  keywords: ["авториз", "401", "403", "безопас", "nfr-security", "api-headers"]
+  severity: major
+- id: P-12
+  title: "amount number: дробные значения и единицы (тенге/тиыны) не определены"
+  lines: [79]
+  keywords: ["amount", "тип", "единиц", "тиын", "api-contract", "fin-units"]
+  severity: minor
+- id: P-13
+  title: "Не описано: получатель не найден или у него несколько карт"
+  lines: [33]
+  keywords: ["не найден", "несколько", "получател"]
+  severity: minor
+- id: P-14
+  title: "Нет Prod URL, не заполнены версия и согласующие"
+  lines: [59, 72]
+  keywords: ["prod", "верси", "согласующ", "api-env", "doc-hygiene", "rule-version"]
+  severity: minor

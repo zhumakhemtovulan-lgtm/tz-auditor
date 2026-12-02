@@ -1,0 +1,67 @@
+# Эталон для examples/autoplatezh.docx. Агенту не передаётся.
+# python eval/eval.py examples/gold_autoplatezh.yaml runs/<id>/r0.json
+- id: A-01
+  title: "Ф-4 (при нехватке средств не списывать) противоречит Ф-5 (списать весь остаток) и критерию №2"
+  lines: [29, 30, 48]
+  keywords: ["ф-4", "ф-5", "недостат", "остат", "частич", "противореч", "конфликт", "fin-conflict"]
+  severity: critical
+- id: A-02
+  title: "Ф-2 (списание 31-го каждого месяца) противоречит критерию №4 (28 февраля); нет правила для коротких месяцев"
+  lines: [27, 50]
+  keywords: ["31", "феврал", "дата", "месяц", "противореч", "fin-cutoff"]
+  severity: critical
+- id: A-03
+  title: "Критерий №3: 85 000 + 10 000 + 500 = 95 500 ₸, а не 95 000 ₸"
+  lines: [28, 49]
+  keywords: ["критери", "приёмк", "приемк", "95", "пен"]
+  severity: major
+- id: A-04
+  title: "09:00 — не указан часовой пояс"
+  lines: [27]
+  keywords: ["часов", "пояс", "fin-tz", "09:00"]
+  severity: major
+- id: A-05
+  title: "Ф-6: досрочное погашение частичное или полное — не определено"
+  lines: [31]
+  keywords: ["досроч"]
+  severity: major
+- id: A-06
+  title: "НФТ «оперативно» неизмеримо"
+  lines: [36]
+  keywords: ["нфт", "нефункц", "оператив", "измерим", "nfr-measurable", "rule-nfr"]
+  severity: major
+- id: A-07
+  title: "Сумма платежа в тенге, списание в тиынах — пересчёт не описан"
+  lines: [38]
+  keywords: ["тиын", "единиц", "fin-units", "rule-units"]
+  severity: major
+- id: A-08
+  title: "Нет ключа идемпотентности: повторная попытка может списать дважды"
+  lines: [29, 38, 40]
+  keywords: ["идемпотент", "дважды", "повторн", "дубл", "fin-idempotency"]
+  severity: major
+- id: A-09
+  title: "В API передаётся полный номер карты (cardPan)"
+  lines: [87]
+  keywords: ["номер карты", "pan", "безопас", "nfr-security", "персональн"]
+  severity: major
+- id: A-10
+  title: "403 и 404 описаны для одного и того же случая"
+  lines: [102, 103]
+  keywords: ["403", "404", "статус", "api-status"]
+  severity: major
+- id: A-11
+  title: "Не описано: карта заблокирована или просрочена, автоплатёж отключён во время списания"
+  lines: [26, 32]
+  keywords: ["блок", "отключ", "fin-state", "fin-status"]
+  severity: major
+- id: A-12
+  title: "У Ф-6 и Ф-7 нет критериев приёмки"
+  lines: [31, 32]
+  keywords: ["критери", "doc-trace", "без критери"]
+  severity: minor
+- id: A-13
+  title: "Swagger «в разработке», не заполнены версия и согласующие"
+  lines: [54, 70]
+  keywords: ["swagger", "верси", "согласующ", "api-env", "doc-hygiene", "rule-version"]
+  severity: minor
