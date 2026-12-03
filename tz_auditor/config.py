@@ -22,6 +22,7 @@ class Settings:
     use_cache: bool
     replay_dir: Path | None = None
     fallback_models: list[str] | None = None
+    parallel: int = 4  # сколько запросов к модели может идти одновременно (1 — строго по очереди)
 
 
 class ConfigError(Exception):
@@ -86,4 +87,5 @@ def load_settings(env_file: str | None = None, provider: str | None = None,
         use_cache=use_cache,
         replay_dir=Path(replay) if replay else None,
         fallback_models=fallbacks,
+        parallel=max(1, int(os.getenv("LLM_PARALLEL", "4"))),
     )

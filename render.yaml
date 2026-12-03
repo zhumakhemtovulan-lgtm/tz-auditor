@@ -1,0 +1,23 @@
+# Render Blueprint: New → Blueprint → выбрать этот репозиторий.
+# При создании Render спросит значения GEMINI_API_KEY и ACCESS_CODE (sync: false) — их вводит команда.
+services:
+  - type: web
+    name: tz-auditor
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/config
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: ACCESS_CODE
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.6-flash  # на ней измерено качество 16 из 18; резервные модели подключатся сами
+      - key: PUBLIC
+        value: "1"
+      - key: MAX_ACTIVE_RUNS
+        value: "2"
+      - key: MAX_RUNS_PER_VISITOR
+        value: "5"
+      - key: LLM_PARALLEL
+        value: "4"

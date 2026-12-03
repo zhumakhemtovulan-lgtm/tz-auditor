@@ -106,9 +106,16 @@ td{padding:12px;border-bottom:1px solid var(--line);vertical-align:top}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
 .kpi{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px}
 .kpi b{display:block;font:800 clamp(26px,3vw,34px)/1.1 Manrope,Inter,sans-serif;color:var(--teal)}.kpi span{font-size:14px;color:var(--soft)}
+.tabrow{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);margin-top:18px}.tabrow nav.tabs{flex:1;border:0;margin:0}
+.dl-menu{position:relative;flex:none}.dl-menu summary::-webkit-details-marker{display:none}
+.dl-list{position:absolute;right:0;top:calc(100% + 6px);z-index:4;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:6px;min-width:300px;box-shadow:0 10px 30px rgba(0,0,0,.12)}
+.dl-list a{display:block;padding:10px 12px;border-radius:8px;color:var(--ink);text-decoration:none}.dl-list a:hover{background:var(--bg)}
+.dl{position:relative}.mk{position:absolute;left:2px;top:7px;width:8px;height:8px;border-radius:50%;border:0;padding:0;cursor:pointer}
+.mk.critical{background:var(--red)}.mk.major{background:var(--amb)}.mk.minor{background:var(--soft)}
+.save{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}.save div{background:var(--bg);border-radius:10px;padding:10px 12px}.save b{display:block;font:800 22px Manrope,Inter,sans-serif}
 [hidden]{display:none!important}
 @media(max-width:900px){.grid2,.hero{grid-template-columns:minmax(0,1fr)}.doc{height:50vh}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.det dl{grid-template-columns:minmax(0,1fr)}.cmp{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr)}
+@media(max-width:600px){header .note{display:none}.det dl{grid-template-columns:minmax(0,1fr)}.cmp{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr)}
 table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--soft)}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -133,22 +140,30 @@ const STEPS=[['Без ИИ','Чтение документа и нумераци
 const api=async(u,o)=>{const r=await fetch(u,o);const j=await r.json().catch(()=>({error:'Сервер не ответил'}));if(!r.ok)throw new Error(j.error||('Ошибка '+r.status));return j};
 let S={run:null,ver:null,data:null,doc:null,tab:'sum',sel:null,filt:'all',poll:null,timer:null};
 
-/* ---------- модель ---------- */
-api('/api/health').then(h=>{const p=$('#health');if(h.ok){p.className='pill v-yes';p.textContent='Модель: '+h.model}else{p.className='pill v-no';p.textContent='Нет ключа модели';p.title=h.error}}).catch(()=>{});
+/* ---------- настройки сайта и модель ---------- */
+let CFG={public:false,authorized:true,maxMb:50,manualHours:3};
+function health(){api('/api/health').then(h=>{const p=$('#health');if(h.ok){p.className='pill v-yes';p.textContent='Модель: '+h.model}else{p.className='pill v-no';p.textContent='Нет ключа модели';p.title=h.error}}).catch(()=>{})}
 
 /* ---------- маршруты ---------- */
-function route(){clearTimeout(S.poll);clearInterval(S.timer);const h=location.hash.slice(1);
+function route(){clearTimeout(S.poll);clearInterval(S.timer);if(!CFG.authorized){codeForm();return}const h=location.hash.slice(1);
  if(h.startsWith('run-'))openRun(h.slice(4));else home()}
 addEventListener('hashchange',route);
+
+/* ---------- код доступа ---------- */
+function codeForm(){$('#app').innerHTML=`<div class="card" style="max-width:520px;margin:40px auto"><h1>Демо ТЗ-Аудитора</h1><p>Введите код доступа со слайда или отсканируйте QR-код ещё раз.</p>
+ <form id="cf"><input id="code" autocomplete="off" aria-label="Код доступа" style="width:100%;font:16px Inter,sans-serif;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)"><p><button class="btn">Войти</button> <span class="note" id="cmsg"></span></p></form></div>`;
+ $('#cf').onsubmit=async e=>{e.preventDefault();try{await api('/api/code',{method:'POST',body:JSON.stringify({code:$('#code').value})});CFG.authorized=true;health();route()}catch(x){$('#cmsg').textContent=x.message}}}
 
 /* ---------- главная ---------- */
 async function home(){S.run=null;
  $('#app').innerHTML=`<div class="grid2"><div><h1>Проверьте ТЗ до того, как по нему начнут писать код</h1>
- <p>Агент находит противоречия и пропуски, подкрепляет каждое замечание цитатой с номером строки, задаёт автору уточняющие вопросы и пересматривает вердикт по ответам.</p></div>
- <div class="drop" id="drop"><h3>Загрузите техническое задание</h3><p class="note">PDF, DOCX, MD, TXT или HTML, до 50 МБ. Файл остаётся на этом компьютере.</p>
- <label class="btn" tabindex="0" style="display:inline-block">Выбрать файл<input type="file" id="file" hidden accept=".pdf,.docx,.doc,.md,.txt,.html,.htm"></label><p class="note" id="upmsg" style="margin:12px 0 0">или перетащите файл сюда</p></div></div>
+ <p>Агент находит противоречия и пропуски, подкрепляет каждое замечание цитатой с номером строки, задаёт автору уточняющие вопросы и пересматривает вердикт по ответам.</p>
+ ${CFG.public?`<p class="note">Демо-режим: ваши проверки видны только в этом браузере и удаляются через ${CFG.keepHours} ч. Одновременно идёт не больше ${CFG.maxActive} проверок (остальные ждут в очереди); с одного браузера — до ${CFG.maxPerVisitor} проверок.</p>`:''}</div>
+ <div class="drop" id="drop"><h3>Загрузите техническое задание</h3><p class="note">PDF, DOCX, MD, TXT или HTML, до ${CFG.maxMb} МБ.</p>
+ <label class="btn" tabindex="0" style="display:inline-block">Выбрать файл<input type="file" id="file" hidden accept=".pdf,.docx,.doc,.md,.txt,.html,.htm"></label><p class="note" id="upmsg" style="margin:12px 0 0">или перетащите файл сюда</p>
+ ${CFG.public?'<p class="note" style="margin-top:12px;text-align:left">Документ отправляется на проверку модели Gemini (Google). Не загружайте конфиденциальные документы: для настоящих ТЗ банка агент работает на платном тарифе или на локальной модели внутри банка.</p>':'<p class="note" style="margin-top:12px">Файл остаётся на этом компьютере; текст уходит только в выбранную модель.</p>'}</div></div>
  <div class="sec"><h2>Готовые прогоны</h2><p class="note">Открываются мгновенно: записанные результаты агента, включая два раунда уточнения.</p><div class="tiles" id="ex"></div></div>
- <div class="sec"><h2>Проверить пример одной кнопкой</h2><p class="note">Агент запустится по-настоящему. Битые файлы отвечают сразу, полноценная проверка ТЗ идёт 10–15 минут.</p><div class="tiles" id="smp"></div></div>
+ <div class="sec"><h2>Проверить пример одной кнопкой</h2><p class="note">Агент запустится по-настоящему. Битые файлы отвечают сразу, полноценная проверка ТЗ идёт несколько минут.</p><div class="tiles" id="smp"></div></div>
  <div class="sec"><h2>Ваши проверки</h2><div class="rows" id="mine"><p class="note">Пока нет. Загрузите файл выше.</p></div></div>`;
  const f=$('#file'),d=$('#drop');f.onchange=()=>f.files[0]&&upload(f.files[0]);
  d.ondragover=e=>{e.preventDefault();d.classList.add('over')};d.ondragleave=()=>d.classList.remove('over');
@@ -161,23 +176,28 @@ async function home(){S.run=null;
  $('#smp').innerHTML=smp.map(s=>`<button class="tile" data-p="${esc(s.path)}"><b><span class="ext">${esc(s.path.split('.').pop().toUpperCase())}</span>${esc(s.title)}</b><small>${esc(s.note)}</small></button>`).join('');
  $('#smp').onclick=async e=>{const b=e.target.closest('[data-p]');if(!b)return;b.disabled=true;try{const r=await api('/api/sample',{method:'POST',body:JSON.stringify({path:b.dataset.p})});location.hash='run-'+r.id}catch(x){b.disabled=false;alertMsg(x.message)}};
  const mine=runs.filter(r=>r.kind==='live');
- if(mine.length)$('#mine').innerHTML=mine.map(r=>{const l=r.versions[r.versions.length-1]||{},[c,t]=r.status==='error'?['v-no','Ошибка']:r.status==='done'?vtxt(l.verdict):['v-idle','Идёт проверка…'];
-  return`<a class="row" href="#run-${esc(r.id)}"><span><b>${esc(r.name)}</b><br><span class="note">${esc(r.created)}${l.total!=null?` · ${l.total} замечаний${r.versions.length>1?`, закрыто ${l.resolved}`:''}`:''}</span></span><span class="note">${r.versions.length>1?'раундов: '+(r.versions.length-1):''}</span><span class="pill ${c}">${esc(t)}</span></a>`}).join('')}
-function alertMsg(m){const u=$('#upmsg');if(u){u.textContent=m;u.style.color='var(--red)'}}
-async function upload(file){const u=$('#upmsg');u.style.color='';u.textContent='Загружаю '+file.name+'…';
- try{const r=await api('/api/upload',{method:'POST',headers:{'X-Filename':encodeURIComponent(file.name)},body:file});location.hash='run-'+r.id}catch(x){alertMsg(x.message)}}
+ if(mine.length)$('#mine').innerHTML=mine.map(r=>{const l=r.versions[r.versions.length-1]||{},[c,t]=stPill(r,l);
+  return`<div class="row"><a href="#run-${esc(r.id)}" style="color:var(--ink);text-decoration:none"><b>${esc(r.name)}</b><br><span class="note">${esc(r.created)}${l.total!=null?` · ${l.total} замечаний${r.versions.length>1?`, закрыто ${l.resolved}`:''}`:''}${r.parent?' · исправленная версия':''}</span></a><span class="pill ${c}">${esc(t)}</span>${busyS(r)?'<span></span>':`<button class="chip" data-del="${esc(r.id)}" aria-label="Удалить проверку ${esc(r.name)}">Удалить</button>`}</div>`}).join('');
+ $('#mine').onclick=async e=>{const b=e.target.closest('[data-del]');if(!b)return;b.disabled=true;try{await api(`/api/runs/${b.dataset.del}/delete`,{method:'POST'});home()}catch(x){b.disabled=false;alertMsg(x.message)}}}
+const busyS=r=>['running','clarifying','queued'].includes(r.status);
+function stPill(r,l){if(r.status==='queued')return['v-idle','В очереди'];if(busyS(r))return['v-idle','Идёт проверка…'];if(r.status==='cancelled')return['v-idle','Отменена'];if(r.status==='error'&&!r.versions.length)return['v-no','Ошибка'];return vtxt(l.verdict)}
+function alertMsg(m){const u=$('#upmsg');if(u){u.textContent=m;u.style.color='var(--red)'}else alert(m)}
+async function upload(file,parent){const u=$('#upmsg');if(u){u.style.color='';u.textContent='Загружаю '+file.name+'…'}
+ const h={'X-Filename':encodeURIComponent(file.name)};if(parent)h['X-Parent']=parent;
+ try{const r=await api('/api/upload',{method:'POST',headers:h,body:file});location.hash='run-'+r.id}catch(x){alertMsg(x.message)}}
 
 /* ---------- проверка ---------- */
 async function openRun(id,keepVer){let r;try{r=await api('/api/runs/'+id)}catch(x){$('#app').innerHTML=`<p class="err">${esc(x.message)}</p><a href="#">← На главную</a>`;return}
  const first=!S.run||S.run.id!==id;S.run=r;
  if(first){S.ver=null;S.data=null;S.doc=null;S.tab='sum';S.sel=null;
-  $('#app').innerHTML=`<p><a href="#">← Все проверки</a></p><div class="hb" style="padding:0"><div><h1 id="rtitle"></h1><p class="note" id="rsub"></p></div><span class="sp"></span><span class="pill v-idle" id="rverd"></span></div>
-  <div class="timeline" id="tl"></div><div id="live"></div><div id="rep"></div>`;
+  $('#app').innerHTML=`<p><a href="#">← Все проверки</a></p><div class="hb" style="padding:0"><div><h1 id="rtitle"></h1><p class="note" id="rsub"></p></div><span class="sp"></span><span id="acts" class="chips" style="margin:0"></span><span class="pill v-idle" id="rverd"></span></div>
+  <div class="timeline" id="tl"></div><div id="live"></div><div id="cmp"></div><div id="rep"></div>`;
   api('/api/runs/'+id+'/doc').then(d=>{S.doc=d;if(S.tab==='find')drawFind()}).catch(()=>{})}
  $('#rtitle').textContent=r.name;
  $('#rsub').textContent=(r.kind==='live'?'Загружено ':'Записанный прогон · ')+r.created+(r.versions.length?' · модель '+(r.versions[r.versions.length-1].model||''):'');
- drawTimeline();drawLive();
- const busy=r.status==='running'||r.status==='clarifying'||r.status==='queued';
+ drawTimeline();drawLive();drawActs();
+ const busy=busyS(r);
+ if(first)S.cmp=false;if(r.parent&&r.versions.length&&!S.cmp){S.cmp=true;drawCompare()}
  if(r.versions.length){const want=keepVer!=null?keepVer:r.versions.length-1;if(S.ver!==want||!S.data)await loadVer(want);else if(!busy)drawReport()}
  if(busy)S.poll=setTimeout(()=>openRun(id,S.ver===S.run.versions.length-1?null:S.ver),1500)}
 function drawTimeline(){const r=S.run;
@@ -185,18 +205,29 @@ function drawTimeline(){const r=S.run;
   return`${i?'<span class="arrow">→</span>':''}<button class="ver" data-v="${i}" aria-pressed="${i===S.ver}"><b>${i?'Раунд '+i+': ответы автора':'Проверка ТЗ'}</b><small>${i?`закрыто ${v.resolved} из ${v.total}`:`${v.total} замечаний, ${v.questions} вопросов`}</small><span class="pill ${c}" style="margin-top:6px;padding:3px 10px">${esc(t)}</span></button>`}).join('')+
   (r.status==='clarifying'?'<span class="arrow">→</span><span class="ver"><b>Раунд '+r.versions.length+'</b><small>агент пересматривает выводы…</small></span>':'');
  $('#tl').onclick=e=>{const b=e.target.closest('[data-v]');if(b)loadVer(+b.dataset.v)};
- const l=r.versions[S.ver??r.versions.length-1];const p=$('#rverd');if(l){const[c,t]=vtxt(l.verdict);p.className='pill '+c;p.textContent=t}else{p.className='pill v-idle';p.textContent=r.status==='error'?'Ошибка':'Идёт проверка'}}
+ const l=r.versions[S.ver??r.versions.length-1];const p=$('#rverd');const[c,t]=l?vtxt(l.verdict):stPill(r,{});p.className='pill '+c;p.textContent=t}
+function drawActs(){const r=S.run,a=$('#acts');let h='';
+ if(busyS(r))h+=`<button class="chip" id="cancel">Отменить</button>`;
+ else if(r.kind==='live'&&r.versions.length)h+=`<label class="chip" tabindex="0" style="cursor:pointer">Загрузить исправленное ТЗ<input type="file" id="fix" hidden accept=".pdf,.docx,.doc,.md,.txt,.html,.htm"></label>`;
+ if(a.dataset.h===h)return;a.dataset.h=h;a.innerHTML=h;const c=$('#cancel');if(c)c.onclick=async()=>{c.disabled=true;c.textContent='Отменяю…';try{await api(`/api/runs/${r.id}/cancel`,{method:'POST'})}catch(x){c.textContent=x.message}};
+ const fx=$('#fix');if(fx)fx.onchange=()=>fx.files[0]&&upload(fx.files[0],r.id)}
+function stepClass(r,n){const A=r.active||[],Dn=r.done||[];if(A.includes(n))return'on';if(Dn.includes(n))return'done';const mx=Math.max(0,...A,...Dn);return n<mx?'done':''}
 function drawLive(){const r=S.run,el=$('#live');
+ if(r.status==='queued'&&!r.versions.length){el.innerHTML=`<div class="card" style="margin-top:10px"><h2>${r.queue_pos>1?'В очереди: перед вами '+(r.queue_pos-1):'Вы следующий в очереди'}</h2><p>Одновременно проверяется не больше документов, чем ${CFG.maxActive}. Ваша проверка начнётся автоматически — страницу можно не обновлять.</p></div>`;return}
  if(r.status==='running'||r.status==='queued'){
-  el.innerHTML=`<div class="grid2" style="margin-top:10px"><div class="card"><h2>Идёт проверка <span class="note" id="el"></span></h2><p class="note">${esc(r.step_title||'Запуск')}</p><div class="steps">${STEPS.map((s,i)=>`<div class="st ${i+1<r.step?'done':i+1===r.step?'on':''}"><span class="n">${i+1}</span><span><b>${esc(s[1])}</b><br><span class="grp">${esc(s[0])}</span></span></div>`).join('')}</div>
-  <p class="note" style="margin-top:12px">Если модель перегружена, агент сам повторяет запрос или переключается на резервную модель — это видно в журнале.</p></div>
+  el.innerHTML=`<div class="grid2" style="margin-top:10px"><div class="card"><h2>Идёт проверка <span class="note" id="el"></span></h2><p class="note">${esc(r.step_title||'Запуск')}</p><div class="steps">${STEPS.map((s,i)=>`<div class="st ${stepClass(r,i+1)}"><span class="n">${i+1}</span><span><b>${esc(s[1])}</b><br><span class="grp">${esc(s[0])}</span></span></div>`).join('')}</div>
+  <p class="note" style="margin-top:12px">Шаги 4–6 и оба голоса критика идут одновременно. Если модель перегружена, агент сам повторяет запрос или переключается на резервную — это видно в журнале.</p></div>
   <div><h3>Журнал агента</h3><div class="log" id="lg">${esc((r.log||[]).join('\n'))}</div></div></div>`;
   const lg=$('#lg');lg.scrollTop=lg.scrollHeight;tick()}
- else if(r.status==='clarifying'){el.innerHTML=`<div class="card" style="margin-top:10px"><h3>Агент пересматривает выводы по вашим ответам <span class="note" id="el"></span></h3><p class="note">Затем задаст вопросы следующего раунда только по открытым замечаниям.</p><div class="log" style="height:180px" id="lg">${esc((r.log||[]).slice(-40).join('\n'))}</div></div>`;const lg=$('#lg');lg.scrollTop=lg.scrollHeight;tick()}
- else if(r.status==='error'){el.innerHTML=`<div class="err"><b>${esc(r.error)}</b></div>${r.kind==='live'&&!r.versions.length?'<p><button class="btn" id="retry">Повторить</button></p>':''}<details style="margin-top:10px"><summary>Журнал агента</summary><div class="log">${esc((r.log||[]).join('\n'))}</div></details>`;
-  const b=$('#retry');if(b)b.onclick=async()=>{b.disabled=true;await api(`/api/runs/${r.id}/retry`,{method:'POST'});openRun(r.id)}}
+ else if(r.status==='clarifying'||(r.status==='queued'&&r.versions.length)){el.innerHTML=`<div class="card" style="margin-top:10px"><h3>${r.status==='queued'?'Раунд в очереди':'Агент пересматривает выводы по вашим ответам'} <span class="note" id="el"></span></h3><p class="note">Затем задаст вопросы следующего раунда только по открытым замечаниям.</p><div class="log" style="height:180px" id="lg">${esc((r.log||[]).slice(-40).join('\n'))}</div></div>`;const lg=$('#lg');lg.scrollTop=lg.scrollHeight;tick()}
+ else if((r.status==='error'||r.status==='cancelled')&&!r.versions.length){el.innerHTML=`<div class="err"><b>${esc(r.error)}</b></div>${r.kind==='live'?'<p><button class="btn" id="retry">Повторить</button></p>':''}<details style="margin-top:10px"><summary>Журнал агента</summary><div class="log">${esc((r.log||[]).join('\n'))}</div></details>`;
+  const b=$('#retry');if(b)b.onclick=async()=>{b.disabled=true;try{await api(`/api/runs/${r.id}/retry`,{method:'POST'});openRun(r.id)}catch(x){b.disabled=false;b.textContent=x.message}}}
  else if(r.error)el.innerHTML=`<div class="err"><b>Последний раунд не выполнен.</b> ${esc(r.error)}<br><span class="note">Предыдущая версия отчёта ниже; можно отправить ответы ещё раз.</span></div>`;
  else el.innerHTML=''}
+async function drawCompare(){try{const c=await api(`/api/runs/${S.run.id}/compare`);
+ $('#cmp').innerHTML=`<div class="card" style="margin-top:14px"><h3>Сравнение с прошлой версией ТЗ</h3><p>Было замечаний: <b>${c.old_total}</b> (${esc(c.old_verdict)}) → стало: <b>${c.new_total}</b> (${esc(c.new_verdict)}). Больше не находятся: <b>${c.fixed}</b>, новых: <b>${c.added.length}</b>.</p>
+ <p class="note">Сопоставление по правилу методики и похожему названию — проверьте вручную. «Больше не найдено» значит: исправлено автором или не попало в эту проверку.</p>
+ <details><summary>Подробно</summary><table class="stack"><thead><tr><th>Было</th><th>Замечание</th><th>Статус</th><th>Стало</th></tr></thead><tbody>${c.rows.map(x=>`<tr><td>${esc(x.old)}</td><td>${esc(x.title)}</td><td class="${x.status==='осталось'?'s-part':'s-yes'}">${esc(x.status)}</td><td>${esc(x.new)}</td></tr>`).join('')}${c.added.map(x=>`<tr><td></td><td>${esc(x.title)}</td><td class="s-no">новое</td><td>${esc(x.new)}</td></tr>`).join('')}</tbody></table></details></div>`;labelCells()}catch(x){}}
 function tick(){clearInterval(S.timer);const st=S.run.started&&new Date(S.run.started.replace(' ','T'));if(!st)return;
  const f=()=>{const e=$('#el');if(!e)return;const s=Math.max(0,Math.round((Date.now()-st)/1000));e.textContent=`· ${Math.floor(s/60)} мин ${String(s%60).padStart(2,'0')} с`};f();S.timer=setInterval(f,1000)}
 async function loadVer(n){S.ver=n;S.data=await api(`/api/runs/${S.run.id}/v/${n}`);
@@ -205,8 +236,13 @@ async function loadVer(n){S.ver=n;S.data=await api(`/api/runs/${S.run.id}/v/${n}
 /* ---------- отчёт ---------- */
 const TABS=[['sum','Резюме'],['find','Замечания'],['clar','Уточнение'],['check','Чек-лист BCC'],['re','Пересчёт и сценарии'],['qc','Контроль качества']];
 function drawReport(){const r=S.run;
- $('#rep').innerHTML=`<nav class="tabs" id="tabs">${TABS.map(([k,t])=>`<button data-t="${k}" aria-selected="${S.tab===k}">${t}${k==='clar'&&pending().length&&S.ver===r.versions.length-1&&r.status==='done'?` <span class="tag major">${pending().length}</span>`:''}</button>`).join('')}
- <span class="sp"></span><a class="btn ghost" style="align-self:center;text-decoration:none;padding:8px 14px;min-height:0" target="_blank" href="/api/runs/${esc(r.id)}/file/r${S.ver}.html">Полный отчёт ↗</a></nav><div class="panel" id="pn"></div>`;
+ $('#rep').innerHTML=`<div class="tabrow"><nav class="tabs" id="tabs">${TABS.map(([k,t])=>`<button data-t="${k}" aria-selected="${S.tab===k}">${t}${k==='clar'&&pending().length&&S.ver===r.versions.length-1&&r.status==='done'?` <span class="tag major">${pending().length}</span>`:''}</button>`).join('')}
+ </nav><details class="dl-menu"><summary class="btn ghost" style="padding:8px 14px;min-height:0;list-style:none">Скачать ▾</summary><div class="dl-list">
+ <a href="/api/runs/${esc(r.id)}/export/${S.ver}.report.docx">Отчёт агента (Word)</a>
+ <a href="/api/runs/${esc(r.id)}/export/${S.ver}.fixed.docx">ТЗ с правками агента (Word)</a>
+ <a href="/api/runs/${esc(r.id)}/export/${S.ver}.jira.csv">Открытые замечания для Jira (CSV)</a>
+ <a href="/api/runs/${esc(r.id)}/export/${S.ver}.json">Отчёт в JSON</a>
+ <a target="_blank" href="/api/runs/${esc(r.id)}/file/r${S.ver}.html">Полный отчёт (откроется во вкладке) ↗</a></div></details></div><div class="panel" id="pn"></div>`;
  $('#tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;S.tab=b.dataset.t;for(const x of $('#tabs').querySelectorAll('[data-t]'))x.setAttribute('aria-selected',x===b);drawTab()};drawTab()}
 function drawTab(){({sum:drawSum,find:drawFind,clar:drawClar,check:drawCheck,re:drawRe,qc:drawQC})[S.tab]()}
 const resolvedSet=()=>new Set(S.data.resolved_finding_ids||[]);
@@ -222,7 +258,8 @@ function drawSum(){const D=S.data,F=D.findings,c=k=>F.filter(f=>f.severity===k).
  ${latest&&pend&&S.run.status==='done'?`<p style="margin-top:14px"><button class="btn" data-go="clar">Ответить на вопросы агента (${pend})</button></p>`:''}</div>
  <div class="card"><h3>${F.length} подтверждённых замечаний</h3><div class="sev">${row('critical','red')}${row('major','amb')}${row('minor','soft')}</div>
  <p class="note" style="margin-top:14px">Вердикт считает код: открыто критичное → «нельзя»; только существенные → «условно»; ничего не открыто → «можно».</p>
- <p class="note">Требований: ${D.requirements.length} · отклонено критиком: ${D.rejected_findings.length} · модель ${esc(D.passport.model)} · ${Math.round(D.passport.duration_sec||0)} с</p></div></div>
+ <p class="note">Требований: ${D.requirements.length} · отклонено критиком: ${D.rejected_findings.length} · модель ${esc(D.passport.model)}</p>
+ ${(()=>{const m=Math.max(1,Math.round((D.passport.duration_sec||0)/60)),man=CFG.manualHours||3,sv=Math.max(0,man*60-m-30);return`<div class="save"><div><span class="note">Агент</span><b>${m} мин</b></div><div><span class="note">Ручное ревью*</span><b>≈ ${man} ч</b></div><div><span class="note">Экономия*</span><b>≈ ${Math.floor(sv/60)} ч ${sv%60} мин</b></div></div><p class="note">* Допущение команды: ручное ревью одного ТЗ ≈ ${man} ч; к времени агента добавлено 30 мин на ответы автора. Уточняется в пилоте.</p>`})()}</div></div>
  <div class="card" style="margin-top:20px"><h3>Что исправить в первую очередь</h3><ol class="fix">${D.verdict.top_fixes.map(x=>`<li>${esc(x.replace(/\s*\((fid|requirement_id)[^)]*\)\.?/g,''))}</li>`).join('')}</ol></div>`;
  $('#pn').onclick=e=>{const g=e.target.closest('[data-go]');if(g){S.tab=g.dataset.go;drawReport()}}}
 
@@ -243,7 +280,10 @@ function detF(){const f=S.data.findings.find(x=>x.fid===S.sel);if(!f){$('#fd').i
  ${ans&&resolvedSet().has(f.fid)?`<dt>Закрыто</dt><dd class="okm">ответом на ${esc(ans.qid)}: ${esc(ans.proposed_text)}</dd>`:''}</dl></div>`;
  const d=$('#doc');if(!S.doc){d.innerHTML='<p class="note" style="padding:12px">Загружаю документ…</p>';return}
  if(S.doc.error){d.innerHTML=`<p class="note" style="padding:12px">${esc(S.doc.error)}</p>`;return}
- const L=new Set(f.lines||[]);d.innerHTML=S.doc.lines.map((t,i)=>`<div class="dl${L.has(i+1)?' hl':''}"><span>${i+1}</span><code>${esc(t)||' '}</code></div>`).join('');
+ const L=new Set(f.lines||[]),M={},rank={critical:0,major:1,minor:2};
+ for(const g of S.data.findings)for(const ln of g.lines||[]){const c=M[ln];if(!c||rank[g.severity]<rank[c.severity])M[ln]=g}
+ d.innerHTML=S.doc.lines.map((t,i)=>{const g=M[i+1];return`<div class="dl${L.has(i+1)?' hl':''}">${g?`<button class="mk ${esc(g.severity)}" data-mk="${esc(g.fid)}" title="${esc(g.fid+': '+g.title)}" aria-label="Замечание ${esc(g.fid)}"></button>`:''}<span>${i+1}</span><code>${esc(t)||' '}</code></div>`}).join('');
+ d.onclick=e=>{const b=e.target.closest('[data-mk]');if(b){S.sel=b.dataset.mk;listF();detF();const it=$(`.it[data-id="${CSS.escape(S.sel)}"]`);if(it)it.scrollIntoView({block:'nearest'})}};
  $('#dl').textContent=f.lines?.length?'строки '+f.lines.join(', '):'';const t=d.children[(f.lines||[1])[0]-1];if(t)d.scrollTop=t.offsetTop-90}
 
 function drawClar(){const D=S.data,log=D.clarification_log||[],P=pending(),latest=S.ver===S.run.versions.length-1,can=latest&&S.run.status==='done';
@@ -284,7 +324,7 @@ function drawQC(){const D=S.data,F=D.findings,R=D.rejected_findings||[];
  <div class="card"><h3>Отклонённые кандидаты</h3><div class="list" style="max-height:420px">${R.map(r=>`<div class="it"><span class="tag ${esc(r.severity)}">${esc(r.fid)}</span><span><b>${esc(r.title)}</b><br><span class="note">${esc(r.critic_note||r.verification_note)}</span></span></div>`).join('')||'<p class="note">Нет.</p>'}</div></div></div>`}
 function labelCells(){for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i++;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}
 
-route();
+(async()=>{try{CFG=await api('/api/config')}catch(x){}if(CFG.authorized)health();route()})();
 }
 </script>
 </body>

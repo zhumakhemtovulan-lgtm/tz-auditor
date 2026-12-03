@@ -78,6 +78,7 @@ def test_web_upload_and_clarify_replay(tmp_path, monkeypatch):
     monkeypatch.setenv("LLM_PROVIDER", "replay")
     monkeypatch.setenv("REPLAY_DIR", str(FIX / "replay"))
     monkeypatch.setattr(web, "RUNS", tmp_path / "runs")
+    web.Config.load(False)
     web.STORE = web.Store()
     srv = ThreadingHTTPServer(("127.0.0.1", 0), web.Handler)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
@@ -111,3 +112,72 @@ def test_web_upload_and_clarify_replay(tmp_path, monkeypatch):
         assert r["status"] == "error" and "DOCX" in r["error"]
     finally:
         srv.shutdown()
+
+
+def test_web_public_mode_isolation_code_and_exports(tmp_path, monkeypatch):
+    """Публичный режим: код доступа, каждый видит только свои проверки; выгрузки Word/Jira; отмена."""
+    import json
+    import threading
+    import time
+    import urllib.error
+    import urllib.request
+    from http.cookiejar import CookieJar
+    from http.server import ThreadingHTTPServer
+
+    from tz_auditor import web
+
+    monkeypatch.setenv("LLM_PROVIDER", "replay")
+    monkeypatch.setenv("REPLAY_DIR", str(FIX / "replay"))
+    monkeypatch.setenv("ACCESS_CODE", "jury2026")
+    monkeypatch.setattr(web, "RUNS", tmp_path / "runs")
+    web.Config.load(True)
+    web.STORE = web.Store()
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), web.Handler)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{srv.server_address[1]}"
+
+    def browser():
+        op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(CookieJar()))
+
+        def call(path, data=None, headers=None, raw=False):
+            req = urllib.request.Request(base + path, data=data, headers=headers or {},
+                                         method="POST" if data is not None else "GET")
+            with op.open(req, timeout=30) as r:
+                body = r.read()
+                return body if raw else json.loads(body.decode("utf-8"))
+        return call
+
+    try:
+        a, b = browser(), browser()
+        try:
+            a("/api/runs")
+            raise AssertionError("без кода доступ должен быть закрыт")
+        except urllib.error.HTTPError as exc:
+            assert exc.code == 401
+        a("/?code=jury2026", raw=True)  # вход по ссылке из QR-кода
+        b("/api/code", json.dumps({"code": "jury2026"}).encode())
+        b("/", raw=True)
+        run = a("/api/upload", DOC.read_bytes(), {"X-Filename": DOC.name})
+        for _ in range(300):
+            r = a(f"/api/runs/{run['id']}")
+            if r["status"] in ("done", "error"):
+                break
+            time.sleep(0.1)
+        assert r["status"] == "done", r
+        assert run["id"] in {x["id"] for x in a("/api/runs")}
+        assert run["id"] not in {x["id"] for x in b("/api/runs")}  # чужие проверки не видны
+        try:
+            b(f"/api/runs/{run['id']}")
+            raise AssertionError("чужая проверка должна быть недоступна")
+        except urllib.error.HTTPError as exc:
+            assert exc.code == 404
+        docx = a(f"/api/runs/{run['id']}/export/0.report.docx", raw=True)
+        fixed = a(f"/api/runs/{run['id']}/export/0.fixed.docx", raw=True)
+        jira = a(f"/api/runs/{run['id']}/export/0.jira.csv", raw=True).decode("utf-8-sig")
+        assert docx[:2] == b"PK" and fixed[:2] == b"PK" and jira.startswith("Summary,")
+        a(f"/api/runs/{run['id']}/delete", b"")
+        assert run["id"] not in {x["id"] for x in a("/api/runs")}
+    finally:
+        srv.shutdown()
+        monkeypatch.delenv("ACCESS_CODE")
+        web.Config.load(False)

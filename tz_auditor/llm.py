@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import threading
 import time
 from dataclasses import dataclass
 
@@ -53,7 +54,9 @@ class LLMClient:
         self.usage = Usage()
         self.log = log
         self._last_call = 0.0
-        self._current_step = ""
+        # Шаги проверки могут идти параллельно: общий замок для паузы между запросами,
+        # счётчиков и переключения на резервную модель.
+        self._lock = threading.Lock()
         self.models_used: list[str] = [settings.model]
         self._fallbacks = list(settings.fallback_models or [])
         self._client = None
@@ -100,18 +103,29 @@ class LLMClient:
 
     # ---------------- вызов ----------------
     def _throttle(self) -> None:
-        wait = self.s.min_interval_sec - (time.time() - self._last_call)
+        """Пауза между стартами запросов (лимит бесплатного ключа). Сами запросы могут идти одновременно."""
+        with self._lock:
+            start = max(time.time(), self._last_call + self.s.min_interval_sec)
+            self._last_call = start
+        wait = start - time.time()
         if wait > 0:
             time.sleep(wait)
-        self._last_call = time.time()
 
-    def _raw_call(self, system: str, user: str) -> str:
+    def _count(self, tokens_in: int = 0, tokens_out: int = 0, calls: int = 0, cache_hits: int = 0) -> None:
+        with self._lock:
+            self.usage.tokens_in += tokens_in
+            self.usage.tokens_out += tokens_out
+            self.usage.calls += calls
+            self.usage.cache_hits += cache_hits
+
+    def _raw_call(self, system: str, user: str, step: str = "", model: str | None = None) -> str:
         self._throttle()
+        model = model or self.s.model
         if self.s.provider == "gemini":
             from google.genai import types
 
             resp = self._client.models.generate_content(
-                model=self.s.model,
+                model=model,
                 contents=user,
                 config=types.GenerateContentConfig(
                     system_instruction=system,
@@ -122,8 +136,7 @@ class LLMClient:
             )
             um = getattr(resp, "usage_metadata", None)
             if um is not None:
-                self.usage.tokens_in += getattr(um, "prompt_token_count", 0) or 0
-                self.usage.tokens_out += getattr(um, "candidates_token_count", 0) or 0
+                self._count(getattr(um, "prompt_token_count", 0) or 0, getattr(um, "candidates_token_count", 0) or 0)
             text = resp.text
             if not text:
                 reason = ""
@@ -138,23 +151,21 @@ class LLMClient:
             messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
             try:
                 resp = self._client.chat.completions.create(
-                    model=self.s.model, messages=messages, temperature=self.s.temperature,
+                    model=model, messages=messages, temperature=self.s.temperature,
                     response_format={"type": "json_object"},
                 )
             except Exception as exc:  # noqa: BLE001
                 if "response_format" not in str(exc):
                     raise
                 resp = self._client.chat.completions.create(
-                    model=self.s.model, messages=messages, temperature=self.s.temperature,
+                    model=model, messages=messages, temperature=self.s.temperature,
                 )
             if resp.usage:
-                self.usage.tokens_in += resp.usage.prompt_tokens or 0
-                self.usage.tokens_out += resp.usage.completion_tokens or 0
+                self._count(resp.usage.prompt_tokens or 0, resp.usage.completion_tokens or 0)
             return resp.choices[0].message.content or ""
 
         if self.s.provider == "replay":
             # Тестовый режим без сети: ответы берутся из файлов REPLAY_DIR/<шаг>.json.
-            step = self._current_step
             if self.s.replay_dir is None:
                 raise LLMError("replay: не задан REPLAY_DIR")
             name = step
@@ -172,14 +183,22 @@ class LLMClient:
             return self.models_used[0]
         return " → ".join(self.models_used) + " (переключение на резервную модель)"
 
-    def _switch_model(self, reason: str) -> bool:
-        """Перейти на следующую резервную модель. Возвращает False, если резервных не осталось."""
-        if not self._fallbacks:
-            return False
-        old = self.s.model
-        self.s.model = self._fallbacks.pop(0)
-        self.models_used.append(self.s.model)
-        self.log(f"  ↪ модель {old} {reason}; переключаюсь на резервную {self.s.model}")
+    def _switch_model(self, reason: str, failed: str | None = None) -> bool:
+        """Перейти на следующую резервную модель. Возвращает False, если резервных не осталось.
+
+        failed — модель, на которой упал запрос. Если параллельный шаг уже переключил модель,
+        второй раз не переключаем: просто повторяем запрос на новой.
+        """
+        with self._lock:
+            if failed and failed != self.s.model:
+                return True
+            if not self._fallbacks:
+                return False
+            old = self.s.model
+            self.s.model = self._fallbacks.pop(0)
+            self.models_used.append(self.s.model)
+            new = self.s.model
+        self.log(f"  ↪ модель {old} {reason}; переключаюсь на резервную {new}")
         return True
 
     @staticmethod
@@ -202,20 +221,20 @@ class LLMClient:
         key = self._key(step, system, user)
         cached = self._cache_get(key)
         if cached is not None:
-            self.usage.cache_hits += 1
+            self._count(cache_hits=1)
             self.log(f"  · {step}: ответ из кэша")
             return cached
 
         attempt = 0
-        self._current_step = step
         prompt = user
         last_err: Exception | None = None
         while attempt <= self.s.max_retries:
             attempt += 1
             try:
                 t0 = time.time()
-                self.usage.calls += 1
-                text = self._raw_call(system, prompt)
+                self._count(calls=1)
+                model = self.s.model
+                text = self._raw_call(system, prompt, step, model)
                 data = extract_json(text)
                 if validate is not None:
                     validate(data)
@@ -234,7 +253,7 @@ class LLMClient:
                 code = getattr(exc, "code", None) or getattr(exc, "status_code", None)
                 msg = str(exc).lower()
                 if code == 404 or "not_found" in msg or "no longer available" in msg:
-                    if self._switch_model("недоступна (404)"):
+                    if self._switch_model("недоступна (404)", model):
                         attempt = 0
                         continue
                     raise LLMError(f"{step}: модель {self.s.model} недоступна. Укажите другую в .env "
@@ -243,7 +262,7 @@ class LLMClient:
                 if not retry:
                     raise LLMError(f"{step}: ошибка модели: {exc}") from exc
                 overloaded = code in (500, 502, 503, 504) or "unavailable" in msg or "high demand" in msg
-                if overloaded and attempt >= 1 and self._switch_model("перегружена (503)"):
+                if overloaded and attempt >= 1 and self._switch_model("перегружена (503)", model):
                     attempt = 0
                     continue
                 wait = min(wait * (1.5 ** (attempt - 1)), 120)

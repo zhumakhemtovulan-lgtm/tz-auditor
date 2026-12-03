@@ -17,6 +17,7 @@ from __future__ import annotations
 import json
 import subprocess
 import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
 
@@ -80,6 +81,7 @@ class Auditor:
         self.warnings: list[str] = []
         self.ac_all_match: set[str] = set()
         self.passes = 1
+        self.parallel = max(1, int(getattr(settings, "parallel", 1) or 1))
         self._tag = ""
         self._variant = ""
 
@@ -88,6 +90,21 @@ class Auditor:
         return self.llm.complete_json(step + self._tag, system, user + self._variant, validate=validate)
 
     # ------------------------------------------------------------------ helpers
+    def _map(self, fn, items: list) -> list:
+        """Вызвать fn для каждого элемента — параллельно, если разрешено; порядок результатов сохраняется.
+
+        Каждый результат — ("ok", значение) или ("err", исключение): решение об ошибке принимает вызывающий.
+        """
+        def safe(x):
+            try:
+                return ("ok", fn(x))
+            except Exception as exc:  # noqa: BLE001
+                return ("err", exc)
+        if self.parallel <= 1 or len(items) <= 1:
+            return [safe(x) for x in items]
+        with ThreadPoolExecutor(max_workers=min(self.parallel, len(items))) as ex:
+            return list(ex.map(safe, items))
+
     def _doc_context(self, doc: Document) -> str:
         if len(doc.lines) <= MAX_CONTEXT_LINES:
             return doc.numbered()
@@ -173,14 +190,20 @@ class Auditor:
         ctx = self._doc_context(doc)
         common = dict(criteria=P.methodology("criteria.md"), domain=P.methodology("domain_rules.md"),
                       severity=P.methodology("severity.md"), signals=self._signals_text(signals))
-        for b in range(0, len(reqs), BATCH_SIZE):
-            batch = reqs[b:b + BATCH_SIZE]
-            batch_txt = _dump(batch, ["rid", "doc_id", "section", "kind", "quote", "lines"])
-            data = self._call(
-                f"assess-{b // BATCH_SIZE + 1}", P.SYSTEM,
-                P.fill(P.ASSESS, batch=batch_txt, document=ctx, **common),
+        batches = [(b // BATCH_SIZE + 1, reqs[b:b + BATCH_SIZE]) for b in range(0, len(reqs), BATCH_SIZE)]
+
+        def one(item):
+            n, batch = item
+            return self._call(
+                f"assess-{n}", P.SYSTEM,
+                P.fill(P.ASSESS, batch=_dump(batch, ["rid", "doc_id", "section", "kind", "quote", "lines"]),
+                       document=ctx, **common),
                 validate=lambda d: (_need(d, "assessments"), _need(d, "findings")),
             )
+        results = self._map(one, batches)
+        for (_, batch), (status, data) in zip(batches, results):
+            if status == "err":
+                raise data
             rids = {r.rid for r in batch}
             for a in data.get("assessments", []):
                 if not isinstance(a, dict) or a.get("rid") not in rids:
@@ -216,16 +239,16 @@ class Auditor:
                         criteria_list=_dump(acs, ["rid", "doc_id", "quote"]), document=self._doc_context(doc))
         # Два независимых прохода: слабая модель иногда путает даты и роли чисел.
         # Если хотя бы один проход нашёл расхождение, оно идёт к критику с обоими выводами.
-        runs = []
-        for n, variant in enumerate(("", "\n\nПроверяй критерии в обратном порядке и особенно внимательно "
-                                         "к датам: дата совершения и дата проведения — разные факты."), 1):
-            try:
-                runs.append(self.llm.complete_json(f"ac-check-{n}", P.SYSTEM, prompt + variant,
-                                                   validate=lambda d: _need(d, "checks")))
-            except LLMError as exc:
-                if not runs and n == 2:
-                    raise
-                self.log(f"  ! ac-check-{n}: {exc}")
+        variants = [(1, ""), (2, "\n\nПроверяй критерии в обратном порядке и особенно внимательно "
+                                  "к датам: дата совершения и дата проведения — разные факты.")]
+        results = self._map(lambda nv: self.llm.complete_json(f"ac-check-{nv[0]}", P.SYSTEM, prompt + nv[1],
+                                                              validate=lambda d: _need(d, "checks")), variants)
+        runs = [data for status, data in results if status == "ok"]
+        errors = [(n, data) for (n, _), (status, data) in zip(variants, results) if status == "err"]
+        for n, exc in errors:
+            if not isinstance(exc, LLMError) or not runs:
+                raise exc
+            self.log(f"  ! ac-check-{n}: {exc}")
         data = {"checks": [], "coverage": []}
         merged: dict[str, dict] = {}
         self.ac_all_match = set()
@@ -452,20 +475,23 @@ class Auditor:
             f.fid = f"P-{i:02d}"
         dump = _dump(findings, ["fid", "source", "requirement_ids", "criterion", "rule", "severity",
                                 "title", "description", "quotes"])
-        runs = []
-        # Два независимых прохода критика (второй — в обратном порядке замечаний).
-        for n, items in enumerate((dump, json.dumps(list(reversed(json.loads(dump))), ensure_ascii=False, indent=1)), 1):
-            try:
-                runs.append(self.llm.complete_json(
-                    f"critic-{n}", P.SYSTEM,
-                    P.fill(P.CRITIC, severity=P.methodology("severity.md"), evidence=evidence,
-                           findings=items, document=self._doc_context(doc)),
-                    validate=lambda d: _need(d, "reviews")))
-            except LLMError as exc:
-                if n == 2 and runs:
-                    self.log(f"  ! critic-2: {exc}")
-                    continue
-                raise
+        # Два независимых прохода критика (второй — в обратном порядке замечаний), одновременно.
+        variants = [(1, dump), (2, json.dumps(list(reversed(json.loads(dump))), ensure_ascii=False, indent=1))]
+        ctx = self._doc_context(doc)
+        results = self._map(lambda nv: self.llm.complete_json(
+            f"critic-{nv[0]}", P.SYSTEM,
+            P.fill(P.CRITIC, severity=P.methodology("severity.md"), evidence=evidence,
+                   findings=nv[1], document=ctx),
+            validate=lambda d: _need(d, "reviews")), variants)
+        if results[0][0] == "err":
+            raise results[0][1]
+        runs = [results[0][1]]
+        if results[1][0] == "ok":
+            runs.append(results[1][1])
+        elif isinstance(results[1][1], LLMError):
+            self.log(f"  ! critic-2: {results[1][1]}")
+        else:
+            raise results[1][1]
         votes: dict[str, list[dict]] = {}
         for run in runs:
             for rv in run.get("reviews", []):
@@ -548,15 +574,32 @@ class Auditor:
         return kept, rejected
 
     def synthesize(self, doc, reqs, findings):
-        data = self.llm.complete_json(
-            "synthesis", P.SYSTEM,
-            P.fill(P.SYNTH, questions_method=P.methodology("questions.md"), severity=P.methodology("severity.md"),
-                   checklist=P.methodology("checklist.md"),
-                   requirements=_dump(reqs, ["rid", "doc_id", "summary"]),
-                   findings=_dump(findings, ["fid", "requirement_ids", "severity", "title", "description", "quotes"]),
-                   document=self._doc_context(doc)),
-            validate=lambda d: (_need(d, "questions"), _need(d, "checklist"), _need(d, "verdict", dict)),
-        )
+        prompt = P.fill(P.SYNTH, questions_method=P.methodology("questions.md"), severity=P.methodology("severity.md"),
+                        checklist=P.methodology("checklist.md"),
+                        requirements=_dump(reqs, ["rid", "doc_id", "summary"]),
+                        findings=_dump(findings, ["fid", "requirement_ids", "severity", "title", "description", "quotes"]),
+                        document=self._doc_context(doc))
+        if self.parallel <= 1:
+            data = self.llm.complete_json(
+                "synthesis", P.SYSTEM, prompt,
+                validate=lambda d: (_need(d, "questions"), _need(d, "checklist"), _need(d, "verdict", dict)))
+        else:
+            # Вопросы и чек-лист с итогом — два одновременных запроса: каждый ответ вдвое короче.
+            parts = [
+                ("synthesis-q", "\n\nВ ЭТОМ ОТВЕТЕ заполни только questions. "
+                                "checklist верни пустым списком [], verdict — пустым объектом {}.",
+                 lambda d: _need(d, "questions")),
+                ("synthesis-c", "\n\nВ ЭТОМ ОТВЕТЕ заполни только checklist и verdict. "
+                                "questions верни пустым списком [].",
+                 lambda d: (_need(d, "checklist"), _need(d, "verdict", dict))),
+            ]
+            results = self._map(lambda p: self.llm.complete_json(p[0], P.SYSTEM, prompt + p[1], validate=p[2]), parts)
+            for status, val in results:
+                if status == "err":
+                    raise val
+            data = {"questions": results[0][1].get("questions", []),
+                    "checklist": results[1][1].get("checklist", []),
+                    "verdict": results[1][1].get("verdict", {})}
         questions = []
         for q in data.get("questions", []):
             try:
@@ -679,36 +722,71 @@ class Auditor:
                 source="rule", verified=True, protected=True,
                 verification_note="найдено правилом по результатам нарезки"))
 
+        # Шаги 4–6 не зависят друг от друга: при LLM_PARALLEL > 1 они идут одновременно.
         self.log("4/10 Проверка каждого требования")
-        assessments, req_findings = self.assess(doc, reqs, signals)
+        if self.parallel > 1:
+            self.log("5/10 Проверка критериев приёмки исполнением")
+            self.log("6/10 Проход по предметным правилам методики")
+        tasks = [("assess", lambda _: self.assess(doc, reqs, signals)),
+                 ("ac", lambda _: self.ac_check(doc, reqs)),
+                 ("rules", lambda _: self.rules_pass(doc, reqs)),
+                 ("pairs", lambda _: self.pair_check(doc, reqs))]
+        if self.parallel > 1:
+            res = dict(zip([t[0] for t in tasks], self._map(lambda t: t[1](None), tasks)))
+        else:  # по очереди, с прежним порядком журнала
+            res = {}
+            for name, fn in tasks:
+                if name == "ac":
+                    self.log("5/10 Проверка критериев приёмки исполнением")
+                elif name == "rules":
+                    self.log("6/10 Проход по предметным правилам методики")
+                try:
+                    res[name] = ("ok", fn(None))
+                except Exception as exc:  # noqa: BLE001
+                    res[name] = ("err", exc)
+                    if name == "assess":
+                        break
 
-        self.log("5/10 Проверка критериев приёмки исполнением")
+        status, val = res["assess"]
+        if status == "err":
+            raise val
+        assessments, req_findings = val
+        self.log(f"  ✓ 4/10 требований проверено: {len(assessments)}")
+
         ac_checks, uncovered, ac_findings = [], [], []
-        try:
-            ac_checks, uncovered, ac_findings = self.ac_check(doc, reqs)
+        status, val = res.get("ac", ("err", LLMError("шаг не запускался")))
+        if status == "ok":
+            ac_checks, uncovered, ac_findings = val
             mism = sum(c.verdict == "mismatch" for c in ac_checks)
-            self.log(f"  · критериев проверено: {len(ac_checks)}, расхождений: {mism}, без критериев: {len(uncovered)}")
-        except LLMError as exc:
-            self.warnings.append(f"Шаг «проверка критериев приёмки» не выполнен: {exc}.")
+            self.log(f"  ✓ 5/10 критериев проверено: {len(ac_checks)}, расхождений: {mism}, без критериев: {len(uncovered)}")
+        elif isinstance(val, LLMError):
+            self.warnings.append(f"Шаг «проверка критериев приёмки» не выполнен: {val}.")
             self.log(f"  ! {self.warnings[-1]}")
+        else:
+            raise val
 
-        self.log("6/10 Проход по предметным правилам методики")
         rule_checks, rp_findings = [], []
-        try:
-            rule_checks, rp_findings = self.rules_pass(doc, reqs)
-            self.log(f"  · правил: {len(rule_checks)}, нарушено: {sum(r.status == 'violated' for r in rule_checks)}, "
+        status, val = res.get("rules", ("err", LLMError("шаг не запускался")))
+        if status == "ok":
+            rule_checks, rp_findings = val
+            self.log(f"  ✓ 6/10 правил: {len(rule_checks)}, нарушено: {sum(r.status == 'violated' for r in rule_checks)}, "
                      f"не описано: {sum(r.status == 'missing' for r in rule_checks)}")
-        except LLMError as exc:
-            self.warnings.append(f"Шаг «предметные правила» не выполнен: {exc}.")
+        elif isinstance(val, LLMError):
+            self.warnings.append(f"Шаг «предметные правила» не выполнен: {val}.")
             self.log(f"  ! {self.warnings[-1]}")
+        else:
+            raise val
 
         pc_findings = []
-        try:
-            pc_findings = self.pair_check(doc, reqs)
+        status, val = res.get("pairs", ("err", LLMError("шаг не запускался")))
+        if status == "ok":
+            pc_findings = val
             self.log(f"  · попарная проверка требований: несовместимых пар {len(pc_findings)}")
-        except LLMError as exc:
-            self.warnings.append(f"Шаг «попарная проверка» не выполнен: {exc}.")
+        elif isinstance(val, LLMError):
+            self.warnings.append(f"Шаг «попарная проверка» не выполнен: {val}.")
             self.log(f"  ! {self.warnings[-1]}")
+        else:
+            raise val
 
         known = req_findings + ac_findings + rp_findings + pc_findings
         self.log("7/10 Проверка набора и сценарный прогон")
